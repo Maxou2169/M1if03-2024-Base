@@ -8,11 +8,17 @@
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+
+<jsp:useBean id="namGet" class="fr.univlyon1.m1if.m1if03.classes.GetName" scope="session"/>
+
 <header>
     <h1 class="header-titre">Réservation de courts de tennis</h1>
-    <p class="header-user">Bonjour <strong><a href="user.jsp">${sessionScope.user.login}</a></strong>,<br>
+    <jsp:setProperty name="namGet" property="user"
+                     value='<%= session.getAttribute("user") %>' />
+    <p class="header-user">Bonjour <strong><a href="user.jsp"><%=namGet.getName()%></a></strong>,<br>
         il y a actuellement <%=((Map<?, ?>) (application.getAttribute("users"))).size()%> utilisateur(s) connect&eacute;(s).
     </p>
+
 </header>
 
 <div class="wrapper">
