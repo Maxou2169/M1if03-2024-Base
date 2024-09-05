@@ -4,6 +4,9 @@ import fr.univlyon1.m1if.m1if03.classes.Resa;
 
 import fr.univlyon1.m1if.m1if03.classes.User;
 import fr.univlyon1.m1if.m1if03.exceptions.MissingParameterException;
+import jakarta.servlet.ServletConfig;
+import jakarta.servlet.ServletContext;
+import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
@@ -15,7 +18,9 @@ import java.time.Duration;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Cette servlet gère la liste des réservations.
@@ -30,7 +35,14 @@ public class ResaList extends HttpServlet {
     DateTimeFormatter timeOutputFormatter = DateTimeFormatter.ofPattern("HH:mm");
 
     //TODO Placer la map dans le contexte
-    private final List<Resa> resas = new ArrayList<>();
+    //private final List<Resa> resas = new ArrayList<>();
+    private final Map<String, Resa> resas = new HashMap<>();
+
+    public void init(ServletConfig config) throws ServletException {
+        super.init(config);
+        ServletContext context = config.getServletContext();
+        context.setAttribute("ResaList", resas);
+    }
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws IOException {
@@ -58,7 +70,10 @@ public class ResaList extends HttpServlet {
                       <td>Commentaires</td>
                      </thead>
                      <tbody>""");
-        for (Resa r : resas) {
+
+        int index = 0;
+        for (Map.Entry<String, Resa> resa : resas.entrySet()) {
+            Resa r = resa.getValue();
             out.println("      <form action='resalist' method='POST'>");
             out.write("        <tr><td>" + (r.isCompleted() ? "&#x2611;" : "&#x2610;") + "</td>");
             out.write("          <td><em>" + r.getTitle() + "</em></td>");
@@ -79,7 +94,7 @@ public class ResaList extends HttpServlet {
             out.write("          <td><input type='submit' name='comment' value='Commenter'></td>");
             out.println("        </tr>");
             out.println("        <input type='hidden' name='operation' value='update'>");
-            out.println("        <input type='hidden' name='index' value='" + resas.indexOf(r) + "'>");
+            out.println("        <input type='hidden' name='index' value='" + index + "'>");
             out.println("      </form>");
         }
         out.write("""
@@ -87,6 +102,7 @@ public class ResaList extends HttpServlet {
                   </table>
                 </body>
                 </html>""");
+        index ++;
     }
 
     @Override
@@ -108,11 +124,24 @@ public class ResaList extends HttpServlet {
                     if(request.getParameter("duration") != null && !request.getParameter("duration").isEmpty()) {
                         // Formatage de la durée au standard ISO8601
                         Duration duration = Duration.parse("PT" + request.getParameter("duration") + "M");
-                        resas.add(new Resa(request.getParameter("title"), (User) request.getSession().getAttribute("user"), startDate, duration));
+                        Resa resa = new Resa(
+                                request.getParameter("title"),
+                                (User) request.getSession().getAttribute("user"),
+                                startDate,
+                                duration
+                        );
+
+                        resas.put(request.getParameter("title"), resa);
                     } else {
                         LocalDateTime endDate = LocalDateTime.parse(request.getParameter("end"));
-                        resas.add(new Resa(request.getParameter("title"), (User) request.getSession().getAttribute("user"), startDate, endDate));
-                    }
+                        Resa resa = new Resa(
+                                request.getParameter("title"),
+                                (User) request.getSession().getAttribute("user"),
+                                startDate,
+                                endDate
+                        );
+
+                        resas.put(request.getParameter("title"), resa);}
                 }
                 case "update" -> {
                     // Récupération de l'index
