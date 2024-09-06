@@ -1,5 +1,12 @@
 <%@ page import="java.util.Map" %>
 <%@ page contentType="text/html; charset=UTF-8" %>
+
+<jsp:useBean id="nameGetter" class="fr.univlyon1.m1if.m1if03.classes.GetNameBean"
+             scope="page" />
+
+<jsp:setProperty name="nameGetter" property="user"
+                 value='<%= session.getAttribute("user") %>' />
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -13,10 +20,8 @@
 
 <header>
     <h1 class="header-titre">Réservation de courts de tennis</h1>
-    <jsp:setProperty name="namGet" property="user"
-                     value='<%= session.getAttribute("user") %>' />
-    <p class="header-user">Bonjour <strong><a href="user.jsp"><%=namGet.getName()%></a></strong>,<br>
-        il y a actuellement <%=((Map<?, ?>) (application.getAttribute("users"))).size()%> utilisateur(s) connect&eacute;(s).
+    <p class="header-user">Bonjour <strong><a href="user.jsp"><%= nameGetter.getName() %></a></strong>,<br>
+        il y a actuellement <span id="usersCount"><%=((Map<?, ?>) (application.getAttribute("users"))).size()%></span> utilisateur(s) connect&eacute;(s).
     </p>
 
 </header>
@@ -69,4 +74,6 @@
             src="https://i.creativecommons.org/l/by-nc-sa/3.0/fr/88x31.png"/></a></div>
 </footer>
 </body>
+
+<script src="js/setNumberOfUsers.js" defer="defer"></script>
 </html>
