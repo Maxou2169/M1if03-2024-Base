@@ -14,7 +14,6 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
 import javax.naming.NameAlreadyBoundException;
-import javax.naming.NameNotFoundException;
 import java.io.IOException;
 
 /**
@@ -25,33 +24,28 @@ import java.io.IOException;
  */
 @WebServlet(name = "Connect", value = "/resas")
 public class Connect extends HttpServlet {
+    // Variables communes pour toute l'application (remplacent la BD).
+    // Elles seront stockées dans le contexte applicatif pour pouvoir être accédées par tous les objets de l'application :
 
-    private void loginUser(HttpSession session, Dao<User> users) {
+    // Map d'objets User
+    private final Dao<User> users = new UserDao();
 
+    @Override
+    public void init(ServletConfig config) throws ServletException {
+        // Cette instruction doit toujours être au début de la méthode init() pour pouvoir accéder à l'objet config.
+        super.init(config);
+        //Récupère le contexte applicatif et y place les variables globales
+        ServletContext context = config.getServletContext();
+        context.setAttribute("users", users);
     }
 
-    private void logoutUser(HttpSession session) {
-
-    }
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         // Récupère l'User dans l'attribut de session et le place dans la map (qui est un attribut de contexte)
         HttpSession session = request.getSession();
-
-        Dao<User> users = (Dao<User>) this.getServletContext().getAttribute("users");
+        User user = (User) session.getAttribute("user");
         try {
-            // Traite les formulaires d'authentification
-            String login = request.getParameter("login");
-            if(request.getMethod().equals("POST") && login != null && !login.isEmpty() && request.getParameter("operation").equals("connect")) {
-                // Gestion de la session utilisateur
-                User userToCreate =  new User(login, request.getParameter("name"));
-                session.setAttribute("user", userToCreate);
-                users.add(userToCreate);
-            } else if (request.getParameter("operation").equals("deco")) {
-                users.delete((User) session.getAttribute("user")); // QUand maxence sera ok on ira chercher dans le Dao le user
-                session.invalidate();
-            }
-
+            users.add(user);
             // Utilise un RequestDispatcher pour "transférer" la requête à un autre objet, en interne du serveur.
             // Ceci n'est pas une redirection HTTP ; le client n'est pas informé de cette redirection.
             // Note :
@@ -60,18 +54,12 @@ public class Connect extends HttpServlet {
             request.getRequestDispatcher("interface.jsp").forward(request, response);
         } catch (NameAlreadyBoundException e) {
             response.sendError(HttpServletResponse.SC_CONFLICT);
-        } catch (NameNotFoundException e) {
-            response.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
         }
     }
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws IOException {
         // Ceci est une redirection HTTP ; le client est informé qu'il doit requêter une autre ressource
-        if (request.getParameter("operation").equals("deco")) {
-            HttpSession session = request.getSession();
-            session.invalidate();
-        }
         response.sendRedirect("index.html");
     }
 }
