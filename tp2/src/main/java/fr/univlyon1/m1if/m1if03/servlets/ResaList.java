@@ -61,10 +61,10 @@ public class ResaList extends HttpServlet {
                     if(request.getParameter("duration") != null && !request.getParameter("duration").isEmpty()) {
                         // Formatage de la durée au standard ISO8601
                         Duration duration = Duration.parse("PT" + request.getParameter("duration") + "M");
-                        resas.add(new Resa(request.getParameter("title"), (User) request.getSession().getAttribute("user"), startDate, duration));
+                        resas.add(new Resa(request.getParameter("title"), ((User) request.getSession().getAttribute("user")).getLogin(), startDate, duration));
                     } else {
                         LocalDateTime endDate = LocalDateTime.parse(request.getParameter("end"));
-                        resas.add(new Resa(request.getParameter("title"), (User) request.getSession().getAttribute("user"), startDate, endDate));
+                        resas.add(new Resa(request.getParameter("title"), ((User) request.getSession().getAttribute("user")).getLogin(), startDate, endDate));
                     }
                     // Reprend le comportement des requêtes GET
                     doGet(request, response);
@@ -78,9 +78,9 @@ public class ResaList extends HttpServlet {
                     Resa resa = resas.get(index);
                     if (request.getParameter("toggle") != null && !request.getParameter("toggle").isEmpty()) {
                         if(request.getParameter("toggle").equals("M'inscrire")) {
-                            resa.addPlayer((User) request.getSession().getAttribute("user"));
+                            resa.addPlayer((String) request.getSession().getAttribute("user"));
                         } else {
-                            resa.removePlayer((User) request.getSession().getAttribute("user"));
+                            resa.removePlayer((String) request.getSession().getAttribute("user"));
                         }
                     } else if (request.getParameter("comment") != null && !request.getParameter("comment").isEmpty()) {
                         resa.addComment(request.getParameter("commentData"));
