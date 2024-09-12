@@ -16,7 +16,7 @@ public class ResaDao extends AbstractListDao<Resa> {
     public List<Resa> getResaByUser(String user) {
         List<Resa> userResas = new ArrayList<>();
         for (Resa res : collection) {
-            if (res != null && res.getPlayers().contains(user)) {
+            if (res != null && res.getPlayersLogins().contains(user)) {
                 userResas.add(res);
             }
         }
@@ -26,7 +26,7 @@ public class ResaDao extends AbstractListDao<Resa> {
     public List<Resa> getResaById(int userId) {
         List<Resa> userResas = new ArrayList<>();
         for (Resa res : collection) {
-            if (res != null && res.getPlayer(userId) != null){
+            if (res != null && res.getPlayerLogin(userId) != null){
                 userResas.add(res);
             }
         }
