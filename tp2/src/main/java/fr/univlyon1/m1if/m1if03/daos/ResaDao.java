@@ -2,8 +2,6 @@ package fr.univlyon1.m1if.m1if03.daos;
 
 import fr.univlyon1.m1if.m1if03.classes.Resa;
 
-import javax.naming.NameNotFoundException;
-import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -33,7 +31,7 @@ public class ResaDao extends AbstractListDao<Resa> {
         return userResas;
     }
 
-    public Resa getResaByTitile(String resa) {
+    public Resa getResaByTitle(String resa) {
         for (Resa res : collection) {
             if (res.getTitle().equals(resa)) {
                 return res;
