@@ -22,36 +22,36 @@ public class Resa {
     private String title;
     private LocalDateTime startDate;
     private LocalDateTime endDate;
-    private final List<String> playersLogins;
+    private final List<User> players;
     private final List<String> comments;
 
     /**
      * Création d'une réservation.
      * @param title Texte indiqué dans lea réservation
-     * @param playersLogins Login de l'utilisateur créateur
+     * @param creator Login de l'utilisateur créateur
      * @param startDate Date et heure de début de la réservation
      * @param endDate Date et heure de fin de la réservation
      */
-    public Resa(String title, String playersLogins, LocalDateTime startDate, LocalDateTime endDate) {
+    public Resa(String title, User creator, LocalDateTime startDate, LocalDateTime endDate) {
         this.title = title;
         // Pour permettre de les distinguer les instances
-        this.hash = Objects.hash(title, playersLogins, (new Date()).getTime());
+        this.hash = Objects.hash(title, creator, (new Date()).getTime());
         this.startDate = startDate;
         this.endDate = endDate;
-        this.playersLogins = new ArrayList<>();
+        this.players = new ArrayList<>();
         this.comments = new ArrayList<>();
-        this.addPlayer(playersLogins);
+        this.addPlayer(creator);
     }
 
     /**
      * Création d'une réservation.
      * @param title Texte indiqué dans lea réservation
-     * @param playersLogins Login de l'utilisateur créateur
+     * @param creator Login de l'utilisateur créateur
      * @param startDate Date et heure de début de la réservation
      * @param duration Durée de la réservation
      */
-    public Resa(String title, String playersLogins, LocalDateTime startDate, Duration duration) {
-        this(title, playersLogins, startDate, startDate.plus(duration));
+    public Resa(String title, User creator, LocalDateTime startDate, Duration duration) {
+        this(title, creator, startDate, startDate.plus(duration));
     }
 
     public String getTitle() {
@@ -63,7 +63,7 @@ public class Resa {
     }
 
     public boolean isCompleted() {
-        return this.playersLogins.size() >= MAX_PLAYERS;
+        return this.players.size() >= MAX_PLAYERS;
     }
 
     public LocalDateTime getStartDate() {
@@ -90,27 +90,27 @@ public class Resa {
         this.endDate = startDate.plus(duration);
     }
 
-    public List<String> getPlayersLogins() {
-        return playersLogins;
+    public List<User> getPlayers() {
+        return players;
     }
 
-    public String getPlayerLogin(int index) {
-        return playersLogins.get(index);
+    public User getPlayer(int index) {
+        return players.get(index);
     }
 
-    public boolean hasPlayer(String player) {
-        return playersLogins.contains(player);
+    public boolean hasPlayer(User player) {
+        return players.contains(player);
     }
 
-    public boolean addPlayer(String player) {
+    public boolean addPlayer(User player) {
         if(hasPlayer(player) || isCompleted()) {
             return false;
         }
-        return playersLogins.add(player);
+        return players.add(player);
     }
 
-    public boolean removePlayer(String player) {
-        return playersLogins.remove(player);
+    public boolean removePlayer(User player) {
+        return players.remove(player);
     }
 
     public List<String> getComments() {
