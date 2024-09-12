@@ -32,8 +32,8 @@
             <td><em>${resa.startDate.format(DateTimeFormatter.ofPattern("HH:mm"))}</em></td>
             <td><em>${resa.endDate.format(DateTimeFormatter.ofPattern("HH:mm"))}</em></td>
             <td><em>
-                <c:forEach var="p" items="${resa.players}">
-                    ${p.name}<br>
+                <c:forEach var="playerId" items="${resa.playersLogins}">
+                    ${applicationScope.users.findByLogin(playerId).name}<br>
                 </c:forEach>
             </em></td>
             <td><em>
