@@ -5,6 +5,7 @@ import fr.univlyon1.m1if.m1if03.classes.Resa;
 import fr.univlyon1.m1if.m1if03.classes.Resa;
 import fr.univlyon1.m1if.m1if03.classes.User;
 import fr.univlyon1.m1if.m1if03.daos.Dao;
+import fr.univlyon1.m1if.m1if03.daos.ResaDao;
 import fr.univlyon1.m1if.m1if03.exceptions.MissingParameterException;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -51,7 +52,7 @@ public class ResaList extends HttpServlet {
                 case "update" -> UpdateResa(request, session);
                 default -> throw new UnsupportedOperationException("Opération non prise en charge.");
             }
-
+            request.setAttribute("resas", resas);
             request.getRequestDispatcher("components/resalist.jsp").include(request, response);
 
         } catch (Exception e) {

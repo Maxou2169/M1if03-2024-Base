@@ -1,6 +1,8 @@
 <%@ page import="java.time.format.DateTimeFormatter" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ page contentType="text/html;charset=UTF-8" %>
+<%@ taglib uri="http://java.sun.com/jsp/jstl/functions" prefix="fn" %>
+
 
 <!DOCTYPE html>
 <html lang="fr">
@@ -23,6 +25,13 @@
     <td></td>
     <td>Commentaires</td>
     </thead>
+    <c:if test="${empty requestScope.resas}">
+        <p>Aucune réservation trouvée</p>
+    </c:if>
+
+    <c:if test="${not empty requestScope.resas}">
+        <p>Nombre de réservations : ${fn:length(requestScope.resas)}</p>
+    </c:if>
     <c:forEach var="resa" items="${requestScope.resas}">
     <form method="POST" action="resalist">
         <tr id="${resa.hashCode()}">
