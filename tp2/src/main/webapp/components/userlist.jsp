@@ -14,7 +14,7 @@
             return;
         }
         // On redirige la totalité de l'interface pour afficher le nouveau nom dans l'interface
-        response.sendRedirect("interface.jsp");
+        response.sendRedirect("components/interface.jsp");
     } else {
 %>
 <!DOCTYPE html>
