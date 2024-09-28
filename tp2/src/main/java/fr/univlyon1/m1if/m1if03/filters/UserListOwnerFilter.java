@@ -15,7 +15,7 @@ import java.io.IOException;
 /**
  * The target of this filter is to see if the user is the owner of the user he tries to modify
  */
-@WebFilter(filterName = "UserListOwnerFilter", urlPatterns = {"userlist"})
+@WebFilter(filterName = "UserListOwnerFilter", urlPatterns = {"/userlist"})
 
 public class UserListOwnerFilter extends HttpFilter {
 
