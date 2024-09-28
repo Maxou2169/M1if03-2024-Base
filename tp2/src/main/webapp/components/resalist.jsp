@@ -23,7 +23,7 @@
     <td></td>
     <td>Commentaires</td>
     </thead>
-    <c:forEach var="resa" items="${applicationScope.resas}">
+    <c:forEach var="resa" items="${requestScope.resas}">
     <form method="POST" action="resalist">
         <tr id="${resa.hashCode()}">
             <td>${resa.completed ? "&#x2611;" : "&#x2610;"}</td>
