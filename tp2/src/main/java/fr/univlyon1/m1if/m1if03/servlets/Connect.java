@@ -15,6 +15,7 @@ import jakarta.servlet.http.HttpSession;
 
 import javax.naming.NameAlreadyBoundException;
 import javax.naming.NameNotFoundException;
+import java.io.Console;
 import java.io.IOException;
 
 /**
@@ -25,6 +26,15 @@ import java.io.IOException;
  */
 @WebServlet(name = "Connect", value = "/resas")
 public class Connect extends HttpServlet {
+
+    private Dao<User> userDao;
+
+    @Override
+    public void init() throws ServletException {
+        userDao = (UserDao) getServletContext().getAttribute("users");
+    }
+
+
 
     private void loginUser(HttpSession session, Dao<User> users) {
 
@@ -38,7 +48,6 @@ public class Connect extends HttpServlet {
         // Récupère l'User dans l'attribut de session et le place dans la map (qui est un attribut de contexte)
         HttpSession session = request.getSession();
 
-        Dao<User> users = (Dao<User>) this.getServletContext().getAttribute("users");
         try {
             // Traite les formulaires d'authentification
             String login = request.getParameter("login");
@@ -46,9 +55,9 @@ public class Connect extends HttpServlet {
                 // Gestion de la session utilisateur
                 User userToCreate =  new User(login, request.getParameter("name"));
                 session.setAttribute("user", userToCreate);
-                users.add(userToCreate);
+                userDao.add(userToCreate);
             } else if (request.getParameter("operation").equals("deco")) {
-                users.delete((User) session.getAttribute("user")); // QUand maxence sera ok on ira chercher dans le Dao le user
+                userDao.delete((User) session.getAttribute("user")); // QUand maxence sera ok on ira chercher dans le Dao le user
                 session.invalidate();
             }
 
