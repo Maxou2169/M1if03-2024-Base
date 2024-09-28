@@ -57,7 +57,7 @@ public class Connect extends HttpServlet {
             // Note :
             //     il existe deux méthodes pour transférer une requête (et une réponse) à l'aide d'un RequestDispatcher : include et forward
             //     voir les différences ici : https://docs.oracle.com/javaee/6/tutorial/doc/bnagi.html
-            request.getRequestDispatcher("interface.jsp").forward(request, response);
+            request.getRequestDispatcher("components/interface.jsp").forward(request, response);
         } catch (NameAlreadyBoundException e) {
             response.sendError(HttpServletResponse.SC_CONFLICT);
         } catch (NameNotFoundException e) {

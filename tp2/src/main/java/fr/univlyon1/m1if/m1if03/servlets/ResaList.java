@@ -2,20 +2,22 @@ package fr.univlyon1.m1if.m1if03.servlets;
 
 import fr.univlyon1.m1if.m1if03.classes.Resa;
 
+import fr.univlyon1.m1if.m1if03.classes.Resa;
 import fr.univlyon1.m1if.m1if03.classes.User;
+import fr.univlyon1.m1if.m1if03.daos.Dao;
 import fr.univlyon1.m1if.m1if03.exceptions.MissingParameterException;
-import jakarta.servlet.ServletConfig;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 
+import javax.naming.NameAlreadyBoundException;
 import java.io.IOException;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -29,75 +31,82 @@ public class ResaList extends HttpServlet {
     private static final DateTimeFormatter FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
 
     @Override
-    public void init(ServletConfig config) throws ServletException {
-        super.init(config);
-        config.getServletContext().setAttribute("resas", new ArrayList<Resa>());
-    }
-
-    @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws IOException, ServletException {
-        request.getRequestDispatcher("resalist.jsp").forward(request, response);
+        request.getRequestDispatcher("components/resalist.jsp").include(request, response);
     }
 
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response) throws IOException, ServletException {
+        HttpSession session = request.getSession();
+        Dao<Resa> resas = (Dao<Resa>) this.getServletContext().getAttribute("resas");
+
         try {
-            //noinspection unchecked
-            List<Resa> resas = (List<Resa>) this.getServletContext().getAttribute("resas");
-            switch (request.getParameter("operation")) {
-                case "add" -> {
-                    if (request.getParameter("title") == null ||
-                            request.getParameter("startDate") == null ||
-                            request.getParameter("startDate").isEmpty() ||
-                            request.getParameter("startTime") == null ||
-                            request.getParameter("startTime").isEmpty() ||
-                            request.getParameter("duration") == null ||
-                            request.getParameter("duration").isEmpty()) {
-                        throw new MissingParameterException("Paramètres de la réservation insuffisamment spécifiés.");
-                    }
-
-                    // crée une nouvelle réservation en fonction des paramètres et l'ajoute à la liste
-                    LocalDateTime startDate = LocalDateTime.parse(request.getParameter("startDate") + " " + request.getParameter("startTime"), FORMATTER);
-                    if(request.getParameter("duration") != null && !request.getParameter("duration").isEmpty()) {
-                        // Formatage de la durée au standard ISO8601
-                        Duration duration = Duration.parse("PT" + request.getParameter("duration") + "M");
-                        resas.add(new Resa(request.getParameter("title"), ((User) request.getSession().getAttribute("user")).getLogin(), startDate, duration));
-                    } else {
-                        LocalDateTime endDate = LocalDateTime.parse(request.getParameter("end"));
-                        resas.add(new Resa(request.getParameter("title"), ((User) request.getSession().getAttribute("user")).getLogin(), startDate, endDate));
-                    }
-                    // Reprend le comportement des requêtes GET
-                    doGet(request, response);
-                }
-                case "update" -> {
-                    // Récupération de l'index
-                    int index = Integer.parseInt(request.getParameter("index"));
-                    if (index < 0 || index >= resas.size()) {
-                        throw new StringIndexOutOfBoundsException("Pas de réservation avec l'index " + index + ".");
-                    }
-                    Resa resa = resas.get(index);
-                    if (request.getParameter("toggle") != null && !request.getParameter("toggle").isEmpty()) {
-                        if(request.getParameter("toggle").equals("M'inscrire")) {
-                            resa.addPlayer((String) request.getSession().getAttribute("user"));
-                        } else {
-                            resa.removePlayer((String) request.getSession().getAttribute("user"));
-                        }
-                    } else if (request.getParameter("comment") != null && !request.getParameter("comment").isEmpty()) {
-                        resa.addComment(request.getParameter("commentData"));
-                    } else {
-                        throw new MissingParameterException("Modification à réaliser non spécifiée.");
-                    }
-
-                    // Reprend le comportement des requêtes GET
-                    doGet(request, response);
-                }
-                default -> throw new UnsupportedOperationException("Opération à réaliser non prise en charge.");
+            String operation = request.getParameter("operation");
+            if (operation == null) {
+                throw new MissingParameterException("Opération non spécifiée.");
             }
-        } catch (NumberFormatException e) {
-            response.sendError(HttpServletResponse.SC_BAD_REQUEST, "Format de l'index de la réservation incorrect.");
+
+            switch (operation) {
+                case "add" -> AddResa(request, session, resas);
+                case "update" -> UpdateResa(request, session);
+                default -> throw new UnsupportedOperationException("Opération non prise en charge.");
+            }
+
+            request.getRequestDispatcher("components/resalist.jsp").include(request, response);
+
         } catch (Exception e) {
             response.sendError(HttpServletResponse.SC_BAD_REQUEST, e.getMessage());
         }
-
     }
+
+    private void AddResa(HttpServletRequest request, HttpSession session, Dao<Resa> resas) throws MissingParameterException, NameAlreadyBoundException {
+        // Vérification des paramètres
+        if (request.getParameter("title") == null || request.getParameter("startDate") == null || request.getParameter("startTime") == null) {
+            throw new MissingParameterException("Paramètres de la réservation insuffisants.");
+        }
+
+        // Créer une nouvelle réservation
+        String title = request.getParameter("title");
+        LocalDateTime startDate = LocalDateTime.parse(request.getParameter("startDate") + " " + request.getParameter("startTime"), FORMATTER);
+        Duration duration = Duration.parse("PT" + request.getParameter("duration") + "M");
+        User user = (User) session.getAttribute("user");
+
+        Resa newResa = new Resa(title, user.getLogin(), startDate, duration);
+        resas.add(newResa);
+    }
+
+    private void UpdateResa(HttpServletRequest request, HttpSession session) throws IOException {
+        try {
+            // Récupération de l'index
+            int index = Integer.parseInt(request.getParameter("index"));
+
+            // Récupérer la liste des réservations directement depuis le contexte
+            List<Resa> resas = (List<Resa>) this.getServletContext().getAttribute("resas");
+
+            if (resas == null || index < 0 || index >= resas.size()) {
+                throw new IndexOutOfBoundsException("Index invalide.");
+            }
+
+            // Accéder à la réservation à l'index spécifié
+            Resa resa = resas.get(index);
+            User user = (User) session.getAttribute("user");
+
+            // Mettre à jour la réservation selon l'opération spécifiée
+            if ("M'inscrire".equals(request.getParameter("toggle"))) {
+                resa.addPlayer(user.getLogin());
+            } else if ("Me désinscrire".equals(request.getParameter("toggle"))) {
+                resa.removePlayer(user.getLogin());
+            }
+
+            // Ajout d'un commentaire
+            if (request.getParameter("comment") != null && !request.getParameter("comment").isEmpty()) {
+                resa.addComment(request.getParameter("comment"));
+            }
+        } catch (NumberFormatException e) {
+            throw new IOException("Format de l'index de réservation incorrect.", e);
+        } catch (IndexOutOfBoundsException e) {
+            throw new IOException("Aucune réservation trouvée à cet index.", e);
+        }
+    }
+
 }

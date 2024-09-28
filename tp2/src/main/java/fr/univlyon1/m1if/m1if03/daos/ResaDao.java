@@ -21,7 +21,7 @@ public class ResaDao extends AbstractListDao<Resa> {
         return userResas;
     }
 
-    public List<Resa> getResaById(int userId) {
+    public List<Resa> getResaByIdUser(int userId) {
         List<Resa> userResas = new ArrayList<>();
         for (Resa res : collection) {
             if (res != null && res.getPlayerLogin(userId) != null){
@@ -39,4 +39,21 @@ public class ResaDao extends AbstractListDao<Resa> {
         }
         return null;
     }
+
+    public Resa getByIndex(int index) {
+        if (index < 0 || index >= collection.size()) {
+            throw new IndexOutOfBoundsException("Index invalide.");
+        }
+
+        int currentIndex = 0;
+        for (Resa resa : collection) {
+            if (currentIndex == index) {
+                return resa;
+            }
+            currentIndex++;
+        }
+
+        return null;
+    }
+
 }
