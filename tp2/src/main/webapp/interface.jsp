@@ -21,7 +21,7 @@
     <aside class="menu">
         <h2>Menu</h2>
         <div>
-            <a href="userlist.jsp">Utilisateurs</a>
+            <a href="userlist">Utilisateurs</a>
             <br>
             <a href="resas?operation=deco">D&eacute;connexion</a>
         </div>

@@ -34,6 +34,7 @@ public class Auth extends HttpFilter {
         // Note :
         //   le paramètre false dans request.getSession(false) permet de récupérer null si la session n'est pas déjà créée.
         //   Sinon, l'appel de la méthode getSession() la crée automatiquement.
+        // NB : /resas est l'endpoint d'authentification
         if(url.equals("/") || url.equals("/index.html") || url.equals("/resas") || request.getSession(false) != null) {
             chain.doFilter(request, response);
             return;
