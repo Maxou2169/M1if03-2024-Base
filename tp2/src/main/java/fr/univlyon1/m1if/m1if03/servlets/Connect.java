@@ -13,7 +13,9 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
+import javax.naming.InvalidNameException;
 import javax.naming.NameAlreadyBoundException;
+import javax.naming.NameNotFoundException;
 import java.io.IOException;
 
 /**
@@ -24,42 +26,59 @@ import java.io.IOException;
  */
 @WebServlet(name = "Connect", value = "/resas")
 public class Connect extends HttpServlet {
-    // Variables communes pour toute l'application (remplacent la BD).
-    // Elles seront stockées dans le contexte applicatif pour pouvoir être accédées par tous les objets de l'application :
+    private void logoutUser(HttpServletRequest req, HttpServletResponse resp)
+            throws ServletException, IOException {
+        HttpSession session = req.getSession();
 
-    // Map d'objets User
-    private final Dao<User> users = new UserDao();
-
-    @Override
-    public void init(ServletConfig config) throws ServletException {
-        // Cette instruction doit toujours être au début de la méthode init() pour pouvoir accéder à l'objet config.
-        super.init(config);
-        //Récupère le contexte applicatif et y place les variables globales
-        ServletContext context = config.getServletContext();
-        context.setAttribute("users", users);
+        Dao<User> users = (Dao<User>) this.getServletContext().getAttribute("users");
+        try {
+            users.delete((User) session.getAttribute("user"));
+        } catch (NameNotFoundException e) {
+            resp.sendError(HttpServletResponse.SC_NOT_FOUND);
+        }
+        session.invalidate();
     }
 
-    @Override
-    protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-        // Récupère l'User dans l'attribut de session et le place dans la map (qui est un attribut de contexte)
-        HttpSession session = request.getSession();
-        User user = (User) session.getAttribute("user");
+    private void loginUser(HttpServletRequest req, HttpServletResponse resp, User userToCreate)
+            throws ServletException, IOException {
+        HttpSession session = req.getSession();
+
+        Dao<User> users = (Dao<User>) this.getServletContext().getAttribute("users");
+
+        session.setAttribute("user", userToCreate);
         try {
-            users.add(user);
-            // Utilise un RequestDispatcher pour "transférer" la requête à un autre objet, en interne du serveur.
-            // Ceci n'est pas une redirection HTTP ; le client n'est pas informé de cette redirection.
-            // Note :
-            //     il existe deux méthodes pour transférer une requête (et une réponse) à l'aide d'un RequestDispatcher : include et forward
-            //     voir les différences ici : https://docs.oracle.com/javaee/6/tutorial/doc/bnagi.html
-            request.getRequestDispatcher("interface.jsp").forward(request, response);
+            users.add(userToCreate);
         } catch (NameAlreadyBoundException e) {
-            response.sendError(HttpServletResponse.SC_CONFLICT);
+            resp.sendError(HttpServletResponse.SC_CONFLICT);
         }
     }
 
     @Override
-    protected void doGet(HttpServletRequest request, HttpServletResponse response) throws IOException {
+    protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+        // Traite les formulaires d'authentification
+        String login = request.getParameter("login");
+        if(request.getMethod().equals("POST") && login != null && !login.isEmpty() && request.getParameter("operation").equals("connect")) {
+            // Gestion de la session utilisateur
+            User userToCreate =  new User(login, request.getParameter("name"));
+            this.loginUser(request, response, userToCreate);
+        } else if (request.getParameter("operation").equals("deco")) {
+            this.logoutUser(request, response);
+        }
+
+        // Utilise un RequestDispatcher pour "transférer" la requête à un autre objet, en interne du serveur.
+        // Ceci n'est pas une redirection HTTP ; le client n'est pas informé de cette redirection.
+        // Note :
+        //     il existe deux méthodes pour transférer une requête (et une réponse) à l'aide d'un RequestDispatcher : include et forward
+        //     voir les différences ici : https://docs.oracle.com/javaee/6/tutorial/doc/bnagi.html
+        request.getRequestDispatcher("interface.jsp").forward(request, response);
+    }
+
+    @Override
+    protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         // Ceci est une redirection HTTP ; le client est informé qu'il doit requêter une autre ressource
+        if (request.getParameter("operation").equals("deco")) {
+            this.logoutUser(request, response);
+        }
         response.sendRedirect("index.html");
     }
 }

@@ -12,7 +12,7 @@
 <body>
 <header>
     <h1 class="header-titre">Réservation de courts de tennis</h1>
-    <p class="header-user">Bonjour <strong><a href="user.jsp?user=<jsp:getProperty name="user" property="login"/>"><jsp:getProperty name="user" property="name"/></a></strong>,<br>
+    <p class="header-user">Bonjour <strong><a href="user?user=<jsp:getProperty name="user" property="login"/>"><jsp:getProperty name="user" property="name"/></a></strong>,<br>
         il y a actuellement <%=((Dao<User>) (application.getAttribute("users"))).findAll().size()%> utilisateur(s) connect&eacute;(s).
     </p>
 </header>
@@ -21,9 +21,9 @@
     <aside class="menu">
         <h2>Menu</h2>
         <div>
-            <a href="userlist.jsp">Utilisateurs</a>
+            <a href="userlist">Utilisateurs</a>
             <br>
-            <a href="deco">D&eacute;connexion</a>
+            <a href="resas?operation=deco">D&eacute;connexion</a>
         </div>
     </aside>
 
