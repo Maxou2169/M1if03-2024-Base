@@ -15,7 +15,7 @@
 <p>Il y a actuellement ${requestScope._usersCount} utilisateur(s) connect&eacute;(s) :</p>
 <ul>
     <c:forEach items="${requestScope._users}" var="u">
-        <li>${u.login} : <strong><a href="user.jsp?user=${u.login}">${u.name}</a></strong></li>
+        <li>${u.login} : <strong><a href="user?user=${u.login}">${u.name}</a></strong></li>
     </c:forEach>
 </ul>
 <p><a href="interface.jsp">Retour aux réservations</a> </p>
