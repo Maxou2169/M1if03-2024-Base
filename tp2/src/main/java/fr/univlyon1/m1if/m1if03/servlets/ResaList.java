@@ -3,6 +3,8 @@ package fr.univlyon1.m1if.m1if03.servlets;
 import fr.univlyon1.m1if.m1if03.classes.Resa;
 
 import fr.univlyon1.m1if.m1if03.classes.User;
+import fr.univlyon1.m1if.m1if03.daos.Dao;
+import fr.univlyon1.m1if.m1if03.daos.ResaDao;
 import fr.univlyon1.m1if.m1if03.exceptions.MissingParameterException;
 import jakarta.servlet.ServletConfig;
 import jakarta.servlet.ServletException;
@@ -12,11 +14,15 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
+import java.io.Serializable;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 /**
  * Cette servlet gère la liste des réservations.
@@ -31,19 +37,43 @@ public class ResaList extends HttpServlet {
     @Override
     public void init(ServletConfig config) throws ServletException {
         super.init(config);
-        config.getServletContext().setAttribute("resas", new ArrayList<Resa>());
+        //config.getServletContext().setAttribute("resas", new ArrayList<Resa>());
     }
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws IOException, ServletException {
-        request.getRequestDispatcher("resalist.jsp").forward(request, response);
+        //noinspection unchecked
+        Dao<Resa> resas = (Dao<Resa>) getServletContext().getAttribute("resas");
+        Dao<User> users = (Dao<User>) getServletContext().getAttribute("users");
+
+        // build a list of all the mappings login -> name for the view
+        Map<String, String> loginsToNames = users.findAll().stream()
+                .collect(Collectors.toMap(User::getLogin, User::getName));
+
+        Map<Resa, Serializable> resasToIds = resas.findAll().stream()
+                .collect(Collectors.toMap(
+                        resa -> resa,
+                        resa -> {
+                            try {
+                                return resas.getId(resa);
+                            } catch (Exception e) {
+                                throw new RuntimeException("Failed to get ID for resa: " + resa, e);
+                            }
+                        }
+                ));
+
+        request.setAttribute("_resas", resas.findAll().stream().toList());
+        request.setAttribute("_loginsToNames", loginsToNames);
+        request.setAttribute("_resasToIds", resasToIds);
+        request.getRequestDispatcher("/WEB-INF/components/resalist.jsp").forward(request, response);
     }
 
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response) throws IOException, ServletException {
         try {
             //noinspection unchecked
-            List<Resa> resas = (List<Resa>) this.getServletContext().getAttribute("resas");
+            Dao<Resa> resas = (Dao<Resa>) this.getServletContext().getAttribute("resas");
+
             switch (request.getParameter("operation")) {
                 case "add" -> {
                     if (request.getParameter("title") == null ||
@@ -72,15 +102,15 @@ public class ResaList extends HttpServlet {
                 case "update" -> {
                     // Récupération de l'index
                     int index = Integer.parseInt(request.getParameter("index"));
-                    if (index < 0 || index >= resas.size()) {
+                    if (index < 0 || index >= resas.findAll().size()) {
                         throw new StringIndexOutOfBoundsException("Pas de réservation avec l'index " + index + ".");
                     }
-                    Resa resa = resas.get(index);
+                    Resa resa = resas.findOne(index);
                     if (request.getParameter("toggle") != null && !request.getParameter("toggle").isEmpty()) {
                         if(request.getParameter("toggle").equals("M'inscrire")) {
-                            resa.addPlayer((String) request.getSession().getAttribute("user"));
+                            resa.addPlayer(((User) request.getSession().getAttribute("user")).getLogin());
                         } else {
-                            resa.removePlayer((String) request.getSession().getAttribute("user"));
+                            resa.removePlayer(((User) request.getSession().getAttribute("user")).getLogin());
                         }
                     } else if (request.getParameter("comment") != null && !request.getParameter("comment").isEmpty()) {
                         resa.addComment(request.getParameter("commentData"));
@@ -88,6 +118,7 @@ public class ResaList extends HttpServlet {
                         throw new MissingParameterException("Modification à réaliser non spécifiée.");
                     }
 
+                    resas.update(index, resa);
                     // Reprend le comportement des requêtes GET
                     doGet(request, response);
                 }

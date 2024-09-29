@@ -102,15 +102,15 @@ public class Resa {
         return playersLogins.contains(player);
     }
 
-    public boolean addPlayer(String player) {
-        if(hasPlayer(player) || isCompleted()) {
+    public boolean addPlayer(String playerId) {
+        if(hasPlayer(playerId) || isCompleted()) {
             return false;
         }
-        return playersLogins.add(player);
+        return playersLogins.add(playerId);
     }
 
-    public boolean removePlayer(String player) {
-        return playersLogins.remove(player);
+    public boolean removePlayer(String playerId) {
+        return playersLogins.remove(playerId);
     }
 
     public List<String> getComments() {

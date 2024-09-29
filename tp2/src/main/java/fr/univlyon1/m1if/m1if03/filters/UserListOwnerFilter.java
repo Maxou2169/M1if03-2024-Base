@@ -15,7 +15,7 @@ import java.io.IOException;
 /**
  * The target of this filter is to see if the user is the owner of the user he tries to modify
  */
-@WebFilter(filterName = "UserListOwnerFilter", urlPatterns = {"userlist"})
+@WebFilter(filterName = "UserListOwnerFilter", urlPatterns = {"/userlist"})
 
 public class UserListOwnerFilter extends HttpFilter {
 
@@ -27,17 +27,17 @@ public class UserListOwnerFilter extends HttpFilter {
     @Override
     protected void doFilter(HttpServletRequest request, HttpServletResponse response, FilterChain chain) throws IOException, ServletException {
         HttpSession session = request.getSession(false);
-        if (session != null) {
+        if (session == null) {
             response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "This shouldn't happen but we cover it");
             return;
         }
 
-        User loggedUser = (User) session.getAttribute("user"); // TODO Change Maxence refacto id
+        User loggedUser = (User) session.getAttribute("user");
         if (loggedUser == null) {
             response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "You are not logged in, it should not happen too");
         }
 
-        if (!request.getParameter("login").equals(loggedUser.getLogin()))
+        if (request.getMethod().equals("POST") && !request.getParameter("login").equals(loggedUser.getLogin()))
         {
             response.sendError(HttpServletResponse.SC_FORBIDDEN, "You are trying to modify a user who is not you");
         }
