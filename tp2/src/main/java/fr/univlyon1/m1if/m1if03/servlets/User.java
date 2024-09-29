@@ -23,6 +23,6 @@ public class User extends HttpServlet {
             response.sendError(HttpServletResponse.SC_NOT_FOUND);
             return;
         }
-        request.getRequestDispatcher("user.jsp").forward(request, response);
+        request.getRequestDispatcher("/WEB-INF/components/user.jsp").forward(request, response);
     }
 }

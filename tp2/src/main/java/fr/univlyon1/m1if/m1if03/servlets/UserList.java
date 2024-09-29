@@ -32,6 +32,6 @@ public class UserList extends HttpServlet {
         Dao<User> users = (Dao<User>) request.getServletContext().getAttribute("users");
         request.setAttribute("_users", users.findAll().stream().toList());
         request.setAttribute("_usersCount", users.findAll().size());
-        request.getRequestDispatcher("userlist.jsp").forward(request, response);
+        request.getRequestDispatcher("/WEB-INF/components/userlist.jsp").forward(request, response);
     }
 }

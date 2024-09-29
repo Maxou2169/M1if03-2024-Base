@@ -55,11 +55,6 @@ public class Connect extends HttpServlet {
 
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-        // Récupère l'User dans l'attribut de session et le place dans la map (qui est un attribut de contexte)
-        HttpSession session = request.getSession();
-
-        Dao<User> users = (Dao<User>) this.getServletContext().getAttribute("users");
-
         // Traite les formulaires d'authentification
         String login = request.getParameter("login");
         if(request.getMethod().equals("POST") && login != null && !login.isEmpty() && request.getParameter("operation").equals("connect")) {
