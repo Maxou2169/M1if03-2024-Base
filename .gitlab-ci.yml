@@ -1,0 +1,10 @@
+build_deploy:
+  image: maven:3.9.8-eclipse-temurin-22 # docker image with Maven
+  before_script:
+    - ./ci/setup_mvn_proxy.sh
+    - chmod 400 $CI_SSH_KEY
+    - apk add openssh-client
+  script:
+    - cd tp1
+    - mvn clean package # building the .jar
+    - scp -o StrictHostKeyChecking=no -i $CI_SSH_KEY target/resas.war gitlabci@192.168.75.79:/opt/tomcat/webapps/v1.war
