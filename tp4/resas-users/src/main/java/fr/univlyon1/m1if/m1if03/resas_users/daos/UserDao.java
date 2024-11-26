@@ -34,5 +34,14 @@ public class UserDao extends AbstractMapDao<User> {
         }
         throw new NameNotFoundException(name);
     }
+
+    public User findByLogin(String login) throws NameNotFoundException {
+        for(User user: this.collection.values()) {
+            if(user.getLogin().equals(login)) {
+                return user;
+            }
+        }
+        throw new NameNotFoundException(login);
+    }
     //</editor-fold>
 }
