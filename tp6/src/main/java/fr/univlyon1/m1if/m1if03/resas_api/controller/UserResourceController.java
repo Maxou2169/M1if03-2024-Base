@@ -20,6 +20,8 @@ import javax.naming.NameAlreadyBoundException;
 import javax.naming.NameNotFoundException;
 import java.net.URI;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 /**
  * Aiguillage des requêtes liées aux ressources des utilisateurs.
@@ -32,8 +34,13 @@ public class UserResourceController {
     private UserResourceService userResourceService;
 
     @GetMapping(produces = {"application/json", "application/xml"})
-    public ResponseEntity<List<User>> getAllUsers() {
-        return ResponseEntity.ok(userResourceService.getAllUsers());
+    public ResponseEntity<Map<String, List<String>>> getAllUsers() {
+        List<User> userList = userResourceService.getAllUsers();
+        List<String> users = userList.stream()
+                                     .map(user -> "users/" + user.getLogin())
+                                     .collect(Collectors.toList());
+
+        return ResponseEntity.ok(Map.of("users", users));
     }
 
     @PostMapping(consumes = {"application/json", "application/xml", "application/x-www-form-urlencoded"})

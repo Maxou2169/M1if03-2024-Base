@@ -1,8 +1,12 @@
 package fr.univlyon1.m1if.m1if03.resas_api.service;
 
 import fr.univlyon1.m1if.m1if03.resas_api.model.Reservation;
+import fr.univlyon1.m1if.m1if03.resas_api.connection.ConnectionManager;
 import fr.univlyon1.m1if.m1if03.resas_api.dao.ReservationDao;
+import fr.univlyon1.m1if.m1if03.resas_api.dto.ReservationRequestDto;
 import fr.univlyon1.m1if.m1if03.resas_api.exception.DeletedReservationException;
+import fr.univlyon1.m1if.m1if03.resas_api.exception.UnauthorizedException;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -10,6 +14,7 @@ import org.springframework.stereotype.Service;
 import javax.naming.InvalidNameException;
 import javax.naming.NameNotFoundException;
 import java.net.URI;
+import java.sql.Connection;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -22,12 +27,25 @@ public class ReservationResourceService {
     @Autowired
     private ReservationDao reservationDao;
 
+    @Autowired
+    private ConnectionManager connectionManager;
+
     public List<Reservation> getAllReservations() {
         return reservationDao.findAll().stream().toList();
     }
 
     @SuppressWarnings("unchecked")
-    public URI createReservation(Reservation reservation, HttpSession session) {
+    public URI createReservation(ReservationRequestDto reservationDto, HttpServletRequest req, HttpSession session) 
+    throws UnauthorizedException {
+        if (!connectionManager.isConnected(req)) {
+            throw new UnauthorizedException("Vous devez être connecté pour effectuer cette action.");
+        }
+
+        Reservation reservation = new Reservation(reservationDto.courtId(), 
+            connectionManager.getUser(req) , 
+            reservationDto.startTime(), 
+            reservationDto.endTime());
+
         int reservationId = Integer.parseInt(reservationDao.add(reservation).toString());
 
         // Ajout de la réservation dans la session pour retrouver plus facilement les ownedReservations
