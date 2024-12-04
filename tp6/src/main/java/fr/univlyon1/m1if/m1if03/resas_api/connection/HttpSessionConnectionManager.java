@@ -1,32 +1,16 @@
 package fr.univlyon1.m1if.m1if03.resas_api.connection;
 
 import fr.univlyon1.m1if.m1if03.resas_api.model.User;
-import fr.univlyon1.m1if.m1if03.resas_api.dao.UserDao;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-
-import javax.naming.NameNotFoundException;
 
 /**
  * Gestion de la connexion par session HTTP classique.
  */
 @Service
 public class HttpSessionConnectionManager implements ConnectionManager {
-    private UserDao userDao;
-
-    // Injection des dépendances
-
-    /**
-     * Méthode destinée à l'injection du DAO par le conteneur.
-     * @param userDao DAO instancié par le conteneur dans la classe de configuration (<code>UsersSpringBootApplication</code>)
-     */
-    @Autowired
-    public void setUserDao(UserDao userDao) {
-        this.userDao = userDao;
-    }
 
     @Override
     public void connect(HttpServletRequest request, HttpServletResponse response, User user) {
@@ -38,10 +22,6 @@ public class HttpSessionConnectionManager implements ConnectionManager {
     public void disconnect(HttpServletRequest request) {
         HttpSession session = request.getSession(false);
         if(session != null && session.getAttribute("user") != null && session.getAttribute("user") instanceof User) {
-            try {
-                String login = ((User) session.getAttribute("user")).getLogin();
-                userDao.deleteById(login);
-            } catch (NameNotFoundException ignored) { }
             session.invalidate();
         }
     }

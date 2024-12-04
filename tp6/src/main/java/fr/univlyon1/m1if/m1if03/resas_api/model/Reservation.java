@@ -1,13 +1,11 @@
 package fr.univlyon1.m1if.m1if03.resas_api.model;
 
+import jakarta.annotation.Nonnull;
+
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Date;
 import java.util.Objects;
-
-import com.fasterxml.jackson.annotation.JsonFormat;
-import jakarta.annotation.Nonnull;
 
 /**
  * Réservations créées par les utilisateurs.
@@ -20,19 +18,12 @@ import jakarta.annotation.Nonnull;
  */
 public class Reservation {
     private static final int MAX_PLAYERS = 2;
-    private final int hash;
     private String courtId;
     private final String ownerId;
-    @JsonFormat(
-            shape = JsonFormat.Shape.STRING,
-            pattern = "dd-MM-yyyy hh:mm:ss")
     private LocalDateTime startTime;
-    @JsonFormat(
-            shape = JsonFormat.Shape.STRING,
-            pattern = "dd-MM-yyyy hh:mm:ss")
     private LocalDateTime endTime;
-    private final List<Comment> comments = new ArrayList<>();
     private final List<String> players = new ArrayList<>();
+    private final List<Comment> comments = new ArrayList<>();
 
     /**
      * Création d'une réservation.
@@ -44,16 +35,11 @@ public class Reservation {
     public Reservation(String courtId, String creatorId, LocalDateTime startTime, LocalDateTime endTime) {
         this.courtId = courtId;
         // Pour permettre de distinguer les instances
-        this.hash = Objects.hash(courtId, creatorId, (new Date()).getTime());
         this.startTime = startTime;
         this.endTime = endTime;
         this.ownerId = creatorId;
         this.addPlayer(creatorId);
     }
-
-//    public int getId() {
-//        return hash;
-//    }
 
     public String getOwnerId() {
         return ownerId;
@@ -87,9 +73,8 @@ public class Reservation {
         return comments;
     }
 
-    public int addComment(Comment comment) {
+    public void addComment(Comment comment) {
         comments.add(comment);
-        return comments.size();
     }
 
     public List<String> getPlayers() {
@@ -113,22 +98,5 @@ public class Reservation {
 
     public boolean isCompleted() {
         return this.players.size() >= MAX_PLAYERS;
-    }
-
-    @Override
-    public boolean equals(Object o) {
-        if (this == o)  {
-            return true;
-        }
-        if (o == null || getClass() != o.getClass()) {
-            return false;
-        }
-        Reservation resa = (Reservation) o;
-        return this.hashCode() == resa.hashCode();
-    }
-
-    @Override
-    public int hashCode() {
-        return this.hash;
     }
 }
