@@ -1,5 +1,6 @@
 package fr.univlyon1.m1if.m1if03.resas_api.service;
 
+import fr.univlyon1.m1if.m1if03.resas_api.dto.CommentRequestDto;
 import fr.univlyon1.m1if.m1if03.resas_api.model.Comment;
 import fr.univlyon1.m1if.m1if03.resas_api.model.Reservation;
 import fr.univlyon1.m1if.m1if03.resas_api.dao.ReservationDao;
@@ -57,14 +58,17 @@ public class ReservationOperationService {
             throw new PlayerNotRegisteredException("Vous n'êtes pas inscrit.e à la réservation " + reservationId + ".");
         }
 
-        ((List<Integer>) request.getSession().getAttribute("playedReservations")).remove(reservationId);
+        // Tricky : la méthode remove de List peut prendre un int -> remove by index ...ou un Object -> remove by value
+        // Ici, l'Object est de type Integer -> confusion
+
+        ((List<Integer>) request.getSession().getAttribute("playedReservations")).remove((Object) reservationId);
     }
 
-    public void addComment(int reservationId, Comment temp, HttpServletRequest request) throws
+    public void addComment(int reservationId, CommentRequestDto commentDto, HttpServletRequest request) throws
             InvalidNameException, NameNotFoundException, DeletedReservationException {
         Reservation reservation = reservationDao.findOne(reservationId);
         String userId = connectionManager.getUser(request);
-        Comment comment = new Comment(userId, temp.content());
+        Comment comment = new Comment(userId, commentDto.content());
         reservation.addComment(comment);
     }
 }
