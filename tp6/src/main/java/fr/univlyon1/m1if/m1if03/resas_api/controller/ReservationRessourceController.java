@@ -50,9 +50,12 @@ public class ReservationRessourceController {
     @GetMapping(produces = {"application/json", "application/xml"})
     public ResponseEntity<Map<String, List<String>>> getAllReservations() {
         List<Reservation> resasList = reservationResourceService.getAllReservations();
+        if (resasList.isEmpty()) {
+            return ResponseEntity.noContent().build();
+        }
         List<String> resas = resasList.stream()
-                                     .map(resa -> "reservation/" + resa.getCourtId())
-                                     .collect(Collectors.toList());
+                                    .map(resa -> "reservation/" + resa.getCourtId())
+                                    .collect(Collectors.toList());
 
         return ResponseEntity.ok(Map.of("reservations", resas));
     }
@@ -89,7 +92,7 @@ public class ReservationRessourceController {
         } catch (DeletedReservationException e) {
             throw new ResponseStatusException(HttpStatus.GONE, "La réservation a existé mais a été supprimée", e);
         } catch (Exception e) {
-            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Une erreur interne s'est produite, veuillez réessayer plus tard", e); // 500
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Une erreur interne s'est produite, veuillez réessayer plus tard", e);
         }
     }
 

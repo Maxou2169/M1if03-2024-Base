@@ -30,7 +30,7 @@ public class ReservationResourceService {
     private ConnectionManager connectionManager;
 
     public List<Reservation> getAllReservations() {
-        return reservationDao.findAll().stream().toList();
+        return reservationDao.findAll().stream().filter(r -> r != null).toList();
     }
 
     @SuppressWarnings("unchecked")
