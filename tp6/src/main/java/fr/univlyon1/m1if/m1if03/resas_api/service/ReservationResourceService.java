@@ -14,7 +14,6 @@ import org.springframework.stereotype.Service;
 import javax.naming.InvalidNameException;
 import javax.naming.NameNotFoundException;
 import java.net.URI;
-import java.sql.Connection;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -65,8 +64,18 @@ public class ReservationResourceService {
         return reservationDao.findOne(reservationId).getPlayers();
     }
 
-    public void updateReservation(int id, Reservation reservation) throws InvalidNameException {
-        reservationDao.update(id, reservation);
+    public void updateReservation(int id, ReservationRequestDto reservationDto, HttpServletRequest req, HttpSession session) throws InvalidNameException, NameNotFoundException {
+        Reservation r = reservationDao.findOne(id);
+
+        if (connectionManager.getUser(req) != r.getOwnerId()) {
+            throw new UnauthorizedException("Vous n'êtes pas le propriétaire de la réservation " + id + ".");
+        }
+
+        r.setCourtId(reservationDto.courtId());
+        r.setStartTime(reservationDto.startTime());
+        r.setEndTime(reservationDto.endTime());
+
+        reservationDao.update(id, r);
     }
 
     @SuppressWarnings("unchecked")

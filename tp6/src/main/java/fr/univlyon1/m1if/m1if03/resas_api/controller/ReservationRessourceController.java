@@ -30,7 +30,6 @@ import fr.univlyon1.m1if.m1if03.resas_api.exception.PlayerNotRegisteredException
 import fr.univlyon1.m1if.m1if03.resas_api.exception.UnauthorizedException;
 import fr.univlyon1.m1if.m1if03.resas_api.exception.ReservationNotFoundException;
 
-import javax.naming.NameAlreadyBoundException;
 import javax.naming.NameNotFoundException;
 import java.net.URI;
 import java.util.List;
@@ -80,7 +79,7 @@ public class ReservationRessourceController {
     }
 
     @GetMapping(value = "/{reservationId}", produces = {"application/json", "application/xml"})
-    public ResponseEntity<Reservation> getReservation(@PathVariable int resaId) {
+    public ResponseEntity<Reservation> getReservation(@PathVariable("reservationId") int resaId) {
         try {
             return ResponseEntity.ok(reservationResourceService.getReservation(resaId));
         } catch (ReservationNotFoundException e) {
@@ -95,10 +94,10 @@ public class ReservationRessourceController {
     }
 
     @PutMapping(value = "/{reservationId}", consumes = {"application/json", "application/xml"})
-    public ResponseEntity<Void> updateUser(@PathVariable int resaId, @RequestBody ReservationRequestDto resaDto, 
+    public ResponseEntity<Void> updateResa(@PathVariable("reservationId") int resaId, @RequestBody ReservationRequestDto resaDto, 
         HttpSession session, HttpServletRequest req) {
         try {
-            reservationResourceService.createReservation(resaDto, req, session);
+            reservationResourceService.updateReservation(resaId,resaDto, req, session);
             return ResponseEntity.created(URI.create("reservation/" + resaId)).build();
         } catch (BadRequestException e) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Paramètres de la requête non acceptables", e);
@@ -106,7 +105,7 @@ public class ReservationRessourceController {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Utilisateur non authentifié", e);
         } catch (PlayerNotRegisteredException e) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Utilisateur non propriétaire de la réservation", e);
-        } catch (ReservationNotFoundException e) {
+        } catch (NameNotFoundException e) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Réservation non trouvée", e);
         } catch (Exception e) {
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Une erreur interne s'est produite, veuillez réessayer plus tard", e);
@@ -114,7 +113,7 @@ public class ReservationRessourceController {
     }
 
     @DeleteMapping("/{reservationId}")
-    public ResponseEntity<Void> deleteReservation(@PathVariable int resaId, HttpSession session) {
+    public ResponseEntity<Void> deleteReservation(@PathVariable("reservationId") int resaId, HttpSession session) {
         try {
             reservationResourceService.deleteReservation(resaId, session);
         } catch (BadRequestException e) {
