@@ -7,6 +7,7 @@ import javax.naming.InvalidNameException;
 import javax.naming.NameNotFoundException;
 import java.io.Serializable;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * DAO responsable de la gestion des réservations.
@@ -33,6 +34,7 @@ public class ReservationDao extends AbstractListDao<Reservation> {
     public List<Integer> findByOwner(String ownerId) {
         return this
                 .findAll().stream()
+                .filter(Objects::nonNull) // Si une réservation a été supprimée
                 .filter(r -> r.getOwnerId().equals(ownerId))
                 .map(this::getId)
                 .map(Serializable::toString)
@@ -43,6 +45,7 @@ public class ReservationDao extends AbstractListDao<Reservation> {
     public List<Integer> findByPlayer(String playerId) {
         return this
                 .findAll().stream()
+                .filter(Objects::nonNull)
                 .filter(r -> r.hasPlayer(playerId))
                 .map(this::getId)
                 .map(Serializable::toString)

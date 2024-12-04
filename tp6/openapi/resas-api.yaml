@@ -10,7 +10,7 @@ servers:
   - url: "http://localhost:8080"
   - url: "http://localhost:8080/resas"
   - url: "http://192.168.75.xxx:8080/v3"
-  - url: "https://192.168.75.xxx:8080/api/v3"
+  - url: "https://192.168.75.84/api/resas-api"
 
 tags:
   - name: "Users"
@@ -54,14 +54,13 @@ paths:
           'application/json':
             schema:
               $ref: "#/components/schemas/UserRequest"
-            examples:
-              application/json:
-                value:
-                  login: "toto"
-                  name: "Toto"
+            example:
+              login: "toto"
+              name: "Toto"
           'application/xml':
             schema:
               $ref: "#/components/schemas/UserRequest"
+            example: "<user>\n\t<login>toto</login>\n\t<name>Toto</name>\n</user>"
           'application/x-www-form-urlencoded':
             schema:
               $ref: "#/components/schemas/UserRequest"
@@ -458,7 +457,7 @@ paths:
           required: true
           description: "ID de la réservation"
           schema:
-            type: string
+            type: integer
       responses:
         '200':
           description: "Détails de la réservation"
@@ -489,7 +488,7 @@ paths:
           required: true
           description: "ID de la réservation à mettre à jour"
           schema:
-            type: string
+            type: integer
       requestBody:
         description: "Propriétés à modifier pour la réservation"
         required: true
@@ -525,7 +524,7 @@ paths:
           required: true
           description: "ID de la réservation à supprimer"
           schema:
-            type: string
+            type: integer
       responses:
         '204':
           description: "Réservation correctement suppprimée"
@@ -590,7 +589,7 @@ paths:
           description: "Login de l'utilisateur"
           required: true
           schema:
-            type: string
+            type: integer
       responses:
         '302':
           description: "Redirection vers la sous-ressource correspondante de la collection d'utilisteurs (pas de test d'existence)"
@@ -603,6 +602,8 @@ paths:
           description: "Utilisateur non authentifié"
         '404':
           description: "Réservation non trouvée"
+        '410':
+          description: "La réservation a existé mais a été supprimée"
       security:
         - bearerAuth: []
 
@@ -620,12 +621,12 @@ paths:
           required: true
           description: "ID de la réservation à laquelle enregistrer l'utilisateur"
           schema:
-            type: string
+            type: integer
       responses:
         '204':
           description: "Utilisateur correctement enregistré dans les participants à la réservation"
         '400':
-          description: "Paramètres de la requête non acceptables<br>(y compris utilisateur déjà enregistré)"
+          description: "Paramètres de la requête non acceptables"
         '401':
           description: "Utilisateur non authentifié"
         '404':
@@ -649,7 +650,7 @@ paths:
           required: true
           description: "ID de la réservation de laquelle supprimer l'utilisateur"
           schema:
-            type: string
+            type: integer
       responses:
         '204':
           description: "Utilisateur correctement supprimé des participants à la réservation"
@@ -678,7 +679,7 @@ paths:
           required: true
           description: "ID de la réservation à commenter"
           schema:
-            type: string
+            type: integer
       requestBody:
         description: "Contenu du commentaire"
         content:
@@ -747,6 +748,12 @@ components:
             type: string
           xml:
             name: "ownedReservations"
+        registeredReservations:
+          type: array
+          items:
+            type: string
+          xml:
+            name: "registeredReservations"
       xml:
         name: "user"
     NamePropertyUserResponse:
@@ -804,11 +811,9 @@ components:
     ReservationResponse:
       type: object
       properties:
-        id:
-          type: string
         courtId:
           type: string
-        userId:
+        ownerId:
           type: string
         startTime:
           type: string
@@ -816,9 +821,7 @@ components:
         endTime:
           type: string
           format: date-time
-        owner:
-          type: string
-        registeredUsers:
+        players:
           type: array
           items:
             $ref: '#/components/schemas/Link'
@@ -830,25 +833,24 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Comment'
-          description: Links to the users registered for the reservation.
+          description: Complete descriptions of the comments (no link).
       xml:
         name: "reservation"
     PlayersPropertyReservationResponse:
       type: array
+      items:
+        $ref: "#/components/schemas/Link"
+      description: "Links to the players' URLs"
       xml:
         name: "players"
         wrapped: true
-      items:
-        type: string
-        xml:
-          name: "player"
 
     Comment:
       type: object
       xml:
         name: "comment"
       properties:
-        author:
+        authorId:
           type: string
         content:
           type: string

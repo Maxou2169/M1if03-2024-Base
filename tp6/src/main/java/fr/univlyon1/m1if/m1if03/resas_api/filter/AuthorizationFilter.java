@@ -29,7 +29,7 @@ import java.util.stream.Stream;
 @WebFilter
 public class AuthorizationFilter extends HttpFilter {
     @Autowired
-    ConnectionManager connectionManager;
+    private ConnectionManager connectionManager;
 
     // Liste des ressources pour lesquelles renvoyer un 403 si l'utilisateur n'est pas le bon
     private static final String[][] RESOURCES_WITH_AUTHORIZATION = {
