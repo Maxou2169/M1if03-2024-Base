@@ -4,26 +4,38 @@ import fr.univlyon1.m1if.m1if03.resas_api.model.User;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
 
 import javax.crypto.SecretKey;
 import java.util.Date;
+import java.util.Map;
 
 /**
  * Classe utilitaire qui fournit le token JWT, le décode, et le modifie.
  */
+@Component
 public class ResasJwtTokenProvider {
-
+    private final String ISSUER_NAME = "m1if03-resas-api";
     private final SecretKey key = Jwts.SIG.HS512.key().build();
 
     @Value("${jwt.expirationMs}")
     private int jwtExpirationMs;
 
+    public ResasJwtTokenProvider() {
+    }
+
+    /**
+     * Génère un token pour un utilisateur "simple".
+     * @param user L'utilisateur (login et name seront dans le token).
+     * @return Le token généré.
+     */
     public String generateToken(User user) {
         Date now = new Date();
         Date expiryDate = new Date(now.getTime() + jwtExpirationMs);
 
         return Jwts.builder()
                 .subject(user.getLogin())
+                .issuer(ISSUER_NAME)
                 .issuedAt(now)
                 .expiration(expiryDate)
                 .claim("name", user.getName())
@@ -31,18 +43,29 @@ public class ResasJwtTokenProvider {
                 .compact();
     }
 
-    public String generateToken(Claims claims) {
+    /**
+     * Génère un token avec les propriétés passées en paramètres.
+     * @param claims Une <code>Map&lt;String, Object&gt;</code> contenant les propriétés à ajouter comme claims.
+     * @return Le token généré.
+     */
+    public String generateToken(Map<String, Object> claims) {
         Date now = new Date();
         Date expiryDate = new Date(now.getTime() + jwtExpirationMs);
         return Jwts.builder()
                 .claims(claims)
+                .issuer(ISSUER_NAME)
                 .issuedAt(now)
                 .expiration(expiryDate)
                 .signWith(key)
                 .compact();
     }
 
-    public Claims getClaimsFromJWT(String token) {
+    /**
+     * Renvoie l'ensemble des claims contenus dans le token.
+     * @param token Le JWT à analyser
+     * @return Un ensemble de <code>Claims</code> (hérite de <code>Map&lt;String, Object&gt;</code>)
+     */
+    public Claims getClaimsFromToken(String token) {
         return Jwts.parser()
                 .verifyWith(key)
                 .build()
@@ -50,6 +73,11 @@ public class ResasJwtTokenProvider {
                 .getPayload();
     }
 
+    /**
+     * Vérifie que le token est valide par rapport à la clé.
+     * @param token Une <code>String</code> contenant un JWT.
+     * @return True si le paramètre est bien un token JWT et s'il a pu être correctement vérifié, false sinon.
+     */
     public boolean validateToken(String token) {
         try {
             Jwts.parser().verifyWith(key).build().parse(token);
