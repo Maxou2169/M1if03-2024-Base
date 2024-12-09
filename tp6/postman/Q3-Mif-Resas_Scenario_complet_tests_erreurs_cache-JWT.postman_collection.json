@@ -3600,6 +3600,7 @@
 							"pm.test(\"Last-Modified header is present\", function () {",
 							"    pm.response.to.have.header(\"Last-Modified\");",
 							"    pm.collectionVariables.set(\"resa1LastModified\", pm.response.headers.get(\"Last-Modified\"));",
+							"    sharedFunctions.sleep(1000);",
 							"});",
 							""
 						],
@@ -6889,6 +6890,7 @@
 							"pm.test(\"Last-Modified header is present\", function () {",
 							"    pm.response.to.have.header(\"Last-Modified\");",
 							"    pm.collectionVariables.set(\"resa1LastModified\", pm.response.headers.get(\"Last-Modified\"));",
+							"    sharedFunctions.sleep(1000);",
 							"});",
 							""
 						],
@@ -7294,6 +7296,12 @@
 							"",
 							"pm.test(\"Body matches string\", function () {",
 							"    pm.expect(pm.response.text()).to.include(pm.variables.get(\"comment1Text\"));",
+							"});",
+							"",
+							"pm.test(\"Last-Modified header is present\", function () {",
+							"    pm.response.to.have.header(\"Last-Modified\");",
+							"    pm.collectionVariables.set(\"resa1LastModified\", pm.response.headers.get(\"Last-Modified\"));",
+							"    sharedFunctions.sleep(1000);",
 							"});",
 							""
 						],
@@ -11205,6 +11213,14 @@
 					"            startTime: new Date(day + DATE_BASE + hour + \":00 UTC\"),",
 					"            endTime: new Date(day + DATE_BASE + (hour + 1) + \":00 UTC\")",
 					"        } ",
+					"    },",
+					"",
+					"    sleep: (milliseconds) => {",
+					"        const date = Date.now();",
+					"        let currentDate = null;",
+					"        do {",
+					"            currentDate = Date.now();",
+					"        } while (currentDate - date < milliseconds);",
 					"    }",
 					"}"
 				]
