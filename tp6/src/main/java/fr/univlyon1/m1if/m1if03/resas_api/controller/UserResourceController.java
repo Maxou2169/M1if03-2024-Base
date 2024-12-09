@@ -1,5 +1,7 @@
 package fr.univlyon1.m1if.m1if03.resas_api.controller;
 
+import fr.univlyon1.m1if.m1if03.resas_api.dto.UserDto;
+import fr.univlyon1.m1if.m1if03.resas_api.exception.UnauthorizedException;
 import fr.univlyon1.m1if.m1if03.resas_api.model.User;
 import fr.univlyon1.m1if.m1if03.resas_api.service.UserResourceService;
 import jakarta.servlet.http.HttpServletRequest;
@@ -20,8 +22,6 @@ import javax.naming.NameAlreadyBoundException;
 import javax.naming.NameNotFoundException;
 import java.net.URI;
 import java.util.List;
-import java.util.Map;
-import java.util.stream.Collectors;
 
 /**
  * Aiguillage des requêtes liées aux ressources des utilisateurs.
@@ -34,13 +34,9 @@ public class UserResourceController {
     private UserResourceService userResourceService;
 
     @GetMapping(produces = {"application/json", "application/xml"})
-    public ResponseEntity<Map<String, List<String>>> getAllUsers() {
-        List<User> userList = userResourceService.getAllUsers();
-        List<String> users = userList.stream()
-                                     .map(user -> "users/" + user.getLogin())
-                                     .collect(Collectors.toList());
-
-        return ResponseEntity.ok(Map.of("users", users));
+    public ResponseEntity<UserDto> getAllUsers() {
+        UserDto userList = userResourceService.getAllUsers();
+        return ResponseEntity.ok(userList);
     }
 
     @PostMapping(consumes = {"application/json", "application/xml", "application/x-www-form-urlencoded"})
@@ -56,10 +52,14 @@ public class UserResourceController {
     }
 
     @GetMapping(value = "/{userId}", produces = {"application/json", "application/xml"})
-    public ResponseEntity<User> getUser(@PathVariable String userId) {
+    public ResponseEntity<UserDto> getUser(@PathVariable String userId, HttpServletRequest req) {
         try {
-            //TODO renvoyer qqch de plus complet que juste une instance de la classe User
-            return ResponseEntity.ok(userResourceService.getUser(userId));
+            return ResponseEntity.ok(userResourceService.getUser(userId, req));
+        } catch (UnauthorizedException e) {
+            throw new ResponseStatusException(
+                    HttpStatus.UNAUTHORIZED, 
+                    "Utilisateur non authentifié"
+            );
         } catch (NameNotFoundException e) {
             throw new ResponseStatusException(
                     HttpStatus.NOT_FOUND,

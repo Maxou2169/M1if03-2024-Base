@@ -3,7 +3,9 @@ import java.time.LocalDateTime;
 
 /**
  * DTO de type UserResponse (voir doc OpenAPI).
- * @param resas Liste de liens vers les reservations
+ * @param courtId Identifiant du court de tennis
+ * @param startTime Horaire début de la reservation
+ * @param endTime Horaire fin de la reservation
  */
 public record ReservationRequestDto(
         String courtId,
