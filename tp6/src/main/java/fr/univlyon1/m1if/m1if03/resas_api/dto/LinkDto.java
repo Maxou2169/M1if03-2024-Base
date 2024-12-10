@@ -1,21 +1,26 @@
 package fr.univlyon1.m1if.m1if03.resas_api.dto;
 
-import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlElementWrapper;
-import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlProperty;
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 
 /**
- * DTO de type Link (voir doc OpenAPI).
+ * DTO pour représenter un lien.
  */
-public final class LinkDto {
-    @JacksonXmlElementWrapper(useWrapping = false)
-    @JacksonXmlProperty(localName = "href", isAttribute  = true)
+@JsonSerialize(using = LinkDtoSerializer.class)
+public class LinkDto {
     private final String link;
+    private final boolean useHref;
 
-    public LinkDto(String linkId) {
+    public LinkDto(String linkId, boolean useHref) {
         this.link = linkId;
+        this.useHref = useHref;
     }
 
     public String getLink() {
         return link;
     }
+
+    public boolean isUseHref() {
+        return useHref;
+    }
+
 }

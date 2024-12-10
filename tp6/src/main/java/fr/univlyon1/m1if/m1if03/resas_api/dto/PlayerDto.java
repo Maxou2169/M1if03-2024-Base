@@ -5,17 +5,17 @@ package fr.univlyon1.m1if.m1if03.resas_api.dto;
  */
 public class PlayerDto {
 
-    private String href;
+    private String link;
 
-    public PlayerDto(String href) {
-        this.href = href;
+    public PlayerDto(String link) {
+        this.link = link;
     }
 
-    public String getHref() {
-        return href;
+    public String getLink() {
+        return link;
     }
 
-    public void setHref(String href) {
-        this.href = href;
+    public void setLink(String link) {
+        this.link = link;
     }
 }

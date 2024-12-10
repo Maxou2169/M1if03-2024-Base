@@ -1,6 +1,8 @@
 package fr.univlyon1.m1if.m1if03.resas_api.dto;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlElementWrapper;
 
 import java.util.List;
 
@@ -12,13 +14,15 @@ public class UserDto {
     private String login;
     private String name;
     private List<String> ownedReservations;
+    @JacksonXmlElementWrapper(useWrapping = false)
+    @JsonProperty("users")
     private List<LinkDto> users;
 
-    public UserDto(String login, String name, List<String> ownedReservations, List<LinkDto> userLinks) {
+    public UserDto(String login, String name, List<String> ownedReservations, List<LinkDto> users) {
         this.login = login;
         this.name = name;
         this.ownedReservations = ownedReservations;
-        this.users = userLinks;
+        this.users = users;
     }
 
     public String getLogin() {
@@ -45,11 +49,11 @@ public class UserDto {
         this.ownedReservations = ownedReservations;
     }
 
-    public List<LinkDto> getAllUsers() {
+    public List<LinkDto> getUsers() {
         return users;
     }
 
-    public void setAllUsers(List<LinkDto> userLinks) {
-        this.users = userLinks;
+    public void setAllUsers(List<LinkDto> users) {
+        this.users = users;
     }
 }

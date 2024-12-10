@@ -1,9 +1,12 @@
 package fr.univlyon1.m1if.m1if03.resas_api.controller;
 
 import fr.univlyon1.m1if.m1if03.resas_api.dto.UserDto;
+import fr.univlyon1.m1if.m1if03.resas_api.exception.PlayerNotRegisteredException;
+import fr.univlyon1.m1if.m1if03.resas_api.exception.ReservationNotFoundException;
 import fr.univlyon1.m1if.m1if03.resas_api.exception.UnauthorizedException;
 import fr.univlyon1.m1if.m1if03.resas_api.model.User;
 import fr.univlyon1.m1if.m1if03.resas_api.service.UserResourceService;
+import fr.univlyon1.m1if.m1if03.resas_api.dto.ReservationDto;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -21,7 +24,6 @@ import org.springframework.web.server.ResponseStatusException;
 import javax.naming.NameAlreadyBoundException;
 import javax.naming.NameNotFoundException;
 import java.net.URI;
-import java.util.List;
 
 /**
  * Aiguillage des requêtes liées aux ressources des utilisateurs.
@@ -100,13 +102,10 @@ public class UserResourceController {
     }
 
     @GetMapping(value = "/{userId}/ownedReservations", produces = {"application/json", "application/xml"})
-    public ResponseEntity<List<String>> getUserOwnedReservations(@PathVariable String userId) {
-            return ResponseEntity.ok(userResourceService
-                    .getReservationsOwnedByUser(userId)
-                    .stream()
-                    .map(id -> "reservations/" + id)
-                    .toList()
-            );
+    public ResponseEntity<ReservationDto> getUserOwnedReservations(@PathVariable String userId) {
+        ReservationDto registeredReservations = userResourceService.getReservationsOwnedByUser(userId);
+
+        return ResponseEntity.ok(registeredReservations);
     }
 
     @GetMapping("/{userId}/ownedReservations/{reservationIndex}/**")
@@ -127,13 +126,18 @@ public class UserResourceController {
     }
 
     @GetMapping(value = "/{userId}/registeredReservations", produces = {"application/json", "application/xml"})
-    public ResponseEntity<List<String>> getUserRegisteredReservations(@PathVariable String userId) {
-        return ResponseEntity.ok(userResourceService
-                .getReservationsPlayedByUser(userId)
-                .stream()
-                .map(id -> "reservations/" + id)
-                .toList()
-        );
+    public ResponseEntity<ReservationDto> getUserRegisteredReservations(@PathVariable String userId) {
+        try {
+            return ResponseEntity.ok(userResourceService.getReservationsPlayedByUser(userId));
+        } catch (UnauthorizedException e) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Utilisateur non authentifié", e);
+        } catch (ReservationNotFoundException e) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Utilisateur non trouvée", e);
+        } catch (PlayerNotRegisteredException e) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Utilisateur authentifié avec un autre login", e);
+        } catch (Exception e) {
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Une erreur interne s'est produite, veuillez réessayer plus tard", e);
+        }
     }
 
     @GetMapping("/{userId}/registeredReservations/{reservationIndex}/**")

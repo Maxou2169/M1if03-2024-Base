@@ -26,9 +26,6 @@ import fr.univlyon1.m1if.m1if03.resas_api.exception.UnauthorizedException;
 import fr.univlyon1.m1if.m1if03.resas_api.exception.ReservationNotFoundException;
 
 import javax.naming.NameNotFoundException;
-import java.net.URI;
-import java.util.List;
-import java.util.Map;   
 
 /**
  * Aiguillage des requêtes liées aux ressources des utilisateurs.
@@ -87,7 +84,7 @@ public class ReservationRessourceController {
         HttpSession session, HttpServletRequest req) {
         try {
             reservationResourceService.updateReservation(resaId, resaDto, req, session);
-            return ResponseEntity.created(URI.create("reservation/" + resaId)).build();
+            return ResponseEntity.noContent().build();
         } catch (BadRequestException e) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Paramètres de la requête non acceptables", e);
         } catch (UnauthorizedException e) {
@@ -122,11 +119,11 @@ public class ReservationRessourceController {
     }
 
     @GetMapping(value = "/{reservationId}/players", produces = {"application/json", "application/xml"})
-    public ResponseEntity<Map<String, List<String>>> getRegisteredPlayerIds(
+    public ResponseEntity<ReservationDto> getRegisteredPlayerIds(
         @PathVariable("reservationId") int resaId, HttpSession session, HttpServletRequest req) {
         try {
-            List<String> players = reservationResourceService.findPlayersByReservationId(resaId, req, session);
-            return players.isEmpty() ? ResponseEntity.noContent().build() : ResponseEntity.ok(Map.of("players", players));
+            ReservationDto players = reservationResourceService.findPlayersByReservationId(resaId, req, session);
+            return ResponseEntity.ok(players);
         } catch (ReservationNotFoundException e) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Réservation non trouvée", e);
         } catch (DeletedReservationException e) {
@@ -137,16 +134,16 @@ public class ReservationRessourceController {
         }
     }
     
-    @GetMapping(value = "/{reservationId}/players/{playerId}")
+    @GetMapping(value = "/{reservationId}/players/{playerId}/**")
     public ResponseEntity<Void> getReservationPlayersSubproperty(
         @PathVariable("reservationId") int resaId, 
-        @PathVariable int playerId, 
+        @PathVariable String playerId, 
         HttpSession session, 
         HttpServletRequest req) {
         try {
             return ResponseEntity
                     .status(HttpStatus.FOUND)
-                    .header("Link", "players/" + reservationResourceService.getSubProprietyPlayersByReservation(resaId, playerId, req, session))
+                    .header("Link", reservationResourceService.getSubProprietyPlayersByReservation(resaId, playerId, req, session))
                     .build();
         } catch (UnauthorizedException e) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Utilisateur non authentifié", e);

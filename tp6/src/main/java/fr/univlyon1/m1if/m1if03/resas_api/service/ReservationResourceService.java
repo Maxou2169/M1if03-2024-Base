@@ -4,6 +4,7 @@ import fr.univlyon1.m1if.m1if03.resas_api.model.Reservation;
 import fr.univlyon1.m1if.m1if03.resas_api.util.UrlDecomposer;
 import fr.univlyon1.m1if.m1if03.resas_api.connection.ConnectionManager;
 import fr.univlyon1.m1if.m1if03.resas_api.dao.ReservationDao;
+import fr.univlyon1.m1if.m1if03.resas_api.dao.UserDao;
 import fr.univlyon1.m1if.m1if03.resas_api.dto.CommentDto;
 import fr.univlyon1.m1if.m1if03.resas_api.dto.LinkDto;
 import fr.univlyon1.m1if.m1if03.resas_api.dto.PlayerDto;
@@ -13,6 +14,7 @@ import fr.univlyon1.m1if.m1if03.resas_api.exception.DeletedReservationException;
 import fr.univlyon1.m1if.m1if03.resas_api.exception.UnauthorizedException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
+import fr.univlyon1.m1if.m1if03.resas_api.model.User;
 
 //import org.attoparser.dom.Comment;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -35,15 +37,25 @@ public class ReservationResourceService {
     private ReservationDao reservationDao;
 
     @Autowired
+    private UserDao userDao;
+
+    @Autowired
     private ConnectionManager connectionManager;
 
     public ReservationDto getAllReservations(HttpSession session) {
 
-        List<LinkDto> resas = reservationDao.findAll().stream()
-                .map(Reservation::getOwnerId)
-                .map(reservationId -> new LinkDto(reservationId.toString()))
+        List<String> userLogins = userDao.findAll().stream()
+                .map(User::getLogin)
                 .toList();
-        return new ReservationDto(null, null, null, null, null, null, resas);
+        
+        List<LinkDto> resas = userLogins.stream()
+                .flatMap(login -> reservationDao.findByOwner(login).stream()
+                        .map(reservationId -> new LinkDto("reservations/"+reservationId.toString(), false))
+                )
+                .toList();
+        
+
+        return new ReservationDto(null, null, null, null, null, null, resas, null, null);
     }
 
     @SuppressWarnings("unchecked")
@@ -75,16 +87,36 @@ public class ReservationResourceService {
         List<CommentDto> comments = r.getComments().stream()
                 .map(comment -> new CommentDto(comment.authorId(), comment.content()))
                 .collect(Collectors.toList());
-        return new ReservationDto(r.getCourtId(), r.getOwnerId(), r.getStartTime(), r.getEndTime(), players, comments, null);
+                
+        return new ReservationDto(
+            r.getCourtId(), 
+            r.getOwnerId(), 
+            r.getStartTime(), 
+            r.getEndTime(), 
+            players, 
+            comments,
+            null,
+            null,
+            null);
     }
 
-    public List<String> findPlayersByReservationId(
+    public ReservationDto findPlayersByReservationId(
         int reservationId, HttpServletRequest req, HttpSession session) throws InvalidNameException, NameNotFoundException, DeletedReservationException {
-        List<String> players = reservationDao.findOne(reservationId).getPlayers();
-        players = players.stream()
-            .map(player -> "player/" + player)
+        List<String> playersList = reservationDao.findOne(reservationId).getPlayers();
+        List<PlayerDto> players = playersList.stream()
+            .map(player -> new PlayerDto("users/" + player))
             .toList();
-        return players;
+        
+        return new ReservationDto(
+            null,
+            null,
+            null,
+            null,
+            players,
+            null,
+            null,
+            null,
+            null);
     }
 
     public void updateReservation(
@@ -120,11 +152,11 @@ public class ReservationResourceService {
         reservationDao.update(id, r);
     }*/
 
-     public String getSubProprietyPlayersByReservation(int resaId, int playerId, HttpServletRequest request, HttpSession session) 
+    public String getSubProprietyPlayersByReservation(int resaId, String playerId, HttpServletRequest request, HttpSession session) 
      throws IndexOutOfBoundsException, InvalidNameException, NameNotFoundException {
-        List<String> players = this.findPlayersByReservationId(resaId, request, session);
+        ReservationDto players = this.findPlayersByReservationId(resaId, request, session);
         String urlEnd = UrlDecomposer.getUrlEnd(request, 4);
-        return players.get(playerId) + urlEnd;
+        return players.getPlayers().get(resaId).getLink() + urlEnd;
     }
 
     /*public void deletePlayer(int id, HttpServletRequest req, HttpSession session) throws InvalidNameException, NameNotFoundException {
