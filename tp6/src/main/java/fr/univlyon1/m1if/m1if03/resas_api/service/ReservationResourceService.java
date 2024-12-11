@@ -50,7 +50,7 @@ public class ReservationResourceService {
         
         List<LinkDto> resas = userLogins.stream()
                 .flatMap(login -> reservationDao.findByOwner(login).stream()
-                        .map(reservationId -> new LinkDto("reservations/"+reservationId.toString(), false))
+                        .map(reservationId -> new LinkDto("reservations/"+reservationId.toString(), true))
                 )
                 .toList();
         
