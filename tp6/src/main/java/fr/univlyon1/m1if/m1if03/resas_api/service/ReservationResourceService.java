@@ -155,6 +155,7 @@ public class ReservationResourceService {
     public String getSubProprietyPlayersByReservation(int resaId, String playerId, HttpServletRequest request, HttpSession session) 
      throws IndexOutOfBoundsException, InvalidNameException, NameNotFoundException {
         ReservationDto players = this.findPlayersByReservationId(resaId, request, session);
+        players.getPlayers().get(0).setLink("users/" + playerId);
         String urlEnd = UrlDecomposer.getUrlEnd(request, 4);
         return players.getPlayers().get(resaId).getLink() + urlEnd;
     }
