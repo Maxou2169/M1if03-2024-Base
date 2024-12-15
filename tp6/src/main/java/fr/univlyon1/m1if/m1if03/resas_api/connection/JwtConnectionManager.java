@@ -76,7 +76,7 @@ public class JwtConnectionManager implements ConnectionManager {
                     (key, value) -> {
                         if(value != null) {
                             newProps.merge(key, value,
-                                    (newValue, oldValue) -> newValue);
+                                    (oldValue, newValue) -> newValue);
                         }
                     }
             );
