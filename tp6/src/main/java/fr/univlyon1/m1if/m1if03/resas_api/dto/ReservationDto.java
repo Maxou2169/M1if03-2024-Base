@@ -94,7 +94,6 @@ public class ReservationDto {
     }
 
     public List<String> getOwnedReservations() {
-        System.out.println("ownedReservations: " + ownedReservations);
         return ownedReservations;
     }
 
@@ -103,7 +102,6 @@ public class ReservationDto {
     }
 
     public List<LinkDto> getRegisteredReservations() {
-        System.out.println("registeredReservations: " + registeredReservations);
         return registeredReservations;
     }
 

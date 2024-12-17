@@ -98,10 +98,11 @@ public class ReservationRessourceController {
         }        
     }
 
-    @DeleteMapping("/{reservationId}")
-    public ResponseEntity<Void> deleteReservation(@PathVariable("reservationId") int resaId, HttpSession session) {
+    @DeleteMapping(value = "/{reservationId}")
+    public ResponseEntity<Void> deleteReservation(@PathVariable("reservationId") int resaId, HttpSession session, HttpServletRequest request) {
         try {
             reservationResourceService.deleteReservation(resaId, session);
+            return ResponseEntity.noContent().build();
         } catch (BadRequestException e) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Paramètres de la requête non acceptables", e);
         } catch (UnauthorizedException e) {
@@ -114,8 +115,7 @@ public class ReservationRessourceController {
             throw new ResponseStatusException(HttpStatus.GONE, "La réservation a existé mais a été supprimée", e);
         } catch (Exception e) {
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Une erreur interne s'est produite, veuillez réessayer plus tard", e);
-        }  
-        return ResponseEntity.noContent().build();
+        }
     }
 
     @GetMapping(value = "/{reservationId}/players", produces = {"application/json", "application/xml"})

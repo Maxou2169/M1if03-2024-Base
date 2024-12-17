@@ -83,9 +83,10 @@ public class UserResourceService {
     }
     
 
-    public void updateUser(String login, User user) {
+    public void updateUser(String login, User user, HttpServletRequest req) {
         userDao.update(login, user);
     }
+
 
     public void deleteUser(String login) throws NameNotFoundException {
         userDao.deleteById(login);
@@ -104,7 +105,7 @@ public class UserResourceService {
     public ReservationDto getReservationsPlayedByUser(String login) {
         List<Integer> reservations = reservationDao.findByPlayer(login);
         List<LinkDto> resas =  reservations.stream()
-            .map(reservationId -> new LinkDto("reservations/" + String.valueOf(reservationId),false))
+            .map(reservationId -> new LinkDto("reservations/" + String.valueOf(reservationId), false))
             .collect(Collectors.toList());
         
         return new ReservationDto(null, null, null, null, null, null, null, null, resas);         

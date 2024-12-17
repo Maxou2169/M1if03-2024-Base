@@ -46,7 +46,9 @@ public class ReservationOperationService {
         if(request.getSession().getAttribute("playedReservations") == null) {
             request.getSession().setAttribute("playedReservations", new ArrayList<Integer>());
         }
-        ((List<Integer>) request.getSession().getAttribute("playedReservations")).add(reservationId);
+        List<Integer> playedReservations = new ArrayList<>((List<Integer>) request.getSession().getAttribute("playedReservations"));
+        playedReservations.add(reservationId);
+        request.getSession().setAttribute("playedReservations", playedReservations);
     }
 
     @SuppressWarnings("unchecked")
@@ -60,8 +62,9 @@ public class ReservationOperationService {
 
         // Tricky : la méthode remove de List peut prendre un int -> remove by index ...ou un Object -> remove by value
         // Ici, l'Object est de type Integer -> confusion
-
-        ((List<Integer>) request.getSession().getAttribute("playedReservations")).remove((Object) reservationId);
+        List<Integer> playedReservations = new ArrayList<>((List<Integer>) request.getSession().getAttribute("playedReservations"));
+        playedReservations.remove((Object) reservationId);
+        request.getSession().setAttribute("playedReservations", playedReservations);
     }
 
     public void addComment(int reservationId, CommentRequestDto commentDto, HttpServletRequest request) throws

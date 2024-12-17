@@ -50,7 +50,7 @@ public class ReservationResourceService {
         
         List<LinkDto> resas = userLogins.stream()
                 .flatMap(login -> reservationDao.findByOwner(login).stream()
-                        .map(reservationId -> new LinkDto("reservations/"+reservationId.toString(), true))
+                        .map(reservationId -> new LinkDto("reservations/"+reservationId.toString(), false))
                 )
                 .toList();
         
@@ -72,7 +72,10 @@ public class ReservationResourceService {
         if(session.getAttribute("ownedReservations") == null) {
             session.setAttribute("ownedReservations", new ArrayList<Integer>());
         }
-        ((List<Integer>) session.getAttribute("ownedReservations")).add(reservationId);
+
+        List<Integer> l = new ArrayList<>((List<Integer>) session.getAttribute("ownedReservations"));
+        l.add(reservationId);
+        session.setAttribute("ownedReservations", l);
 
         return URI.create("reservations/" + reservationId);
     }
@@ -136,9 +139,12 @@ public class ReservationResourceService {
 
     @SuppressWarnings("unchecked")
     public void deleteReservation(int id, HttpSession session) throws InvalidNameException, NameNotFoundException, DeletedReservationException {
+        System.out.println("deleteReservation");
         reservationDao.deleteById(id);
 
-        ((List<Integer>) session.getAttribute("ownedReservations")).remove(id);
+        List<Integer> l = new ArrayList<>((List<Integer>) session.getAttribute("ownedReservations"));
+        l.remove((Object) id);
+        session.setAttribute("ownedReservations", l);
     }
 
     /*public void registerPlayer(int id, HttpServletRequest req, HttpSession session) throws InvalidNameException, NameNotFoundException {

@@ -71,12 +71,12 @@ public class UserResourceController {
     }
 
     @PutMapping(value = "/{userId}", consumes = {"application/json", "application/xml"})
-    public ResponseEntity<Void> updateUser(@PathVariable String userId, @RequestBody User user) {
+    public ResponseEntity<Void> updateUser(@PathVariable String userId, @RequestBody User user, HttpServletRequest req) {
         try {
             userResourceService.createUser(user);
             return ResponseEntity.created(URI.create("users/" + userId)).build();
         } catch (NameAlreadyBoundException e) {
-            userResourceService.updateUser(userId, user);
+            userResourceService.updateUser(userId, user, req);
             return ResponseEntity.noContent().build();
         }
     }
