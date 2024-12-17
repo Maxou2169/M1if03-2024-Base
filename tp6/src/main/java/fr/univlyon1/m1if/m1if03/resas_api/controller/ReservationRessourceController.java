@@ -23,7 +23,6 @@ import fr.univlyon1.m1if.m1if03.resas_api.exception.BadRequestException;
 import fr.univlyon1.m1if.m1if03.resas_api.exception.DeletedReservationException;
 import fr.univlyon1.m1if.m1if03.resas_api.exception.PlayerNotRegisteredException;
 import fr.univlyon1.m1if.m1if03.resas_api.exception.UnauthorizedException;
-import fr.univlyon1.m1if.m1if03.resas_api.exception.ReservationNotFoundException;
 
 import javax.naming.NameNotFoundException;
 
@@ -68,13 +67,14 @@ public class ReservationRessourceController {
     public ResponseEntity<ReservationDto> getReservation(@PathVariable("reservationId") int resaId) {
         try {
             return ResponseEntity.ok(reservationResourceService.getReservation(resaId));
-        } catch (ReservationNotFoundException e) {
+        } catch (NameNotFoundException e) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Réservation non trouvée", e);
         } catch (UnauthorizedException e) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Utilisateur non authentifié", e);
         } catch (DeletedReservationException e) {
             throw new ResponseStatusException(HttpStatus.GONE, "La réservation a existé mais a été supprimée", e);
         } catch (Exception e) {
+            e.printStackTrace();
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Une erreur interne s'est produite, veuillez réessayer plus tard", e);
         }
     }
@@ -109,7 +109,7 @@ public class ReservationRessourceController {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Utilisateur non authentifié", e);
         } catch (PlayerNotRegisteredException e) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Utilisateur non propriétaire de la réservation", e);
-        } catch (ReservationNotFoundException e) {
+        } catch (NameNotFoundException e) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Réservation non trouvée", e);
         } catch (DeletedReservationException e) {
             throw new ResponseStatusException(HttpStatus.GONE, "La réservation a existé mais a été supprimée", e);
@@ -124,7 +124,7 @@ public class ReservationRessourceController {
         try {
             ReservationDto players = reservationResourceService.findPlayersByReservationId(resaId, req, session);
             return ResponseEntity.ok(players);
-        } catch (ReservationNotFoundException e) {
+        } catch (NameNotFoundException e) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Réservation non trouvée", e);
         } catch (DeletedReservationException e) {
             throw new ResponseStatusException(HttpStatus.GONE, 
@@ -147,7 +147,7 @@ public class ReservationRessourceController {
                     .build();
         } catch (UnauthorizedException e) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Utilisateur non authentifié", e);
-        } catch (ReservationNotFoundException e) {
+        } catch (NameNotFoundException e) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Réservation non trouvée", e);
         } catch (DeletedReservationException e) {
             throw new ResponseStatusException(HttpStatus.GONE, "La réservation a existé mais a été supprimée", e);

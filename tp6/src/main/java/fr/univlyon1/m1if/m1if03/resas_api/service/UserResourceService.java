@@ -7,6 +7,7 @@ import fr.univlyon1.m1if.m1if03.resas_api.dao.UserDao;
 import fr.univlyon1.m1if.m1if03.resas_api.dto.LinkDto;
 import fr.univlyon1.m1if.m1if03.resas_api.dto.ReservationDto;
 import fr.univlyon1.m1if.m1if03.resas_api.dto.UserDto;
+import fr.univlyon1.m1if.m1if03.resas_api.exception.UnauthorizedException;
 import fr.univlyon1.m1if.m1if03.resas_api.util.UrlDecomposer;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -88,7 +89,7 @@ public class UserResourceService {
     }
 
 
-    public void deleteUser(String login) throws NameNotFoundException {
+    public void deleteUser(String login) throws NameNotFoundException, UnauthorizedException {
         userDao.deleteById(login);
     }
 
@@ -102,7 +103,7 @@ public class UserResourceService {
         return reservations.get(reservationIndex) + urlEnd;
     }
 
-    public ReservationDto getReservationsPlayedByUser(String login) {
+    public ReservationDto getReservationsPlayedByUser(String login) throws NameNotFoundException {
         List<Integer> reservations = reservationDao.findByPlayer(login);
         List<LinkDto> resas =  reservations.stream()
             .map(reservationId -> new LinkDto("reservations/" + String.valueOf(reservationId), false))
@@ -111,7 +112,7 @@ public class UserResourceService {
         return new ReservationDto(null, null, null, null, null, null, null, null, resas);         
     }
 
-    public String getReservationPlayedByUserSubProperty(String userId, int reservationIndex, HttpServletRequest request) throws IndexOutOfBoundsException {
+    public String getReservationPlayedByUserSubProperty(String userId, int reservationIndex, HttpServletRequest request) throws IndexOutOfBoundsException, NameNotFoundException {
         List<LinkDto> reservations = this.getReservationsPlayedByUser(userId).getRegisteredReservations();
         String urlEnd = UrlDecomposer.getUrlEnd(request, 4);
         return reservations.get(reservationIndex).getLink() + urlEnd;

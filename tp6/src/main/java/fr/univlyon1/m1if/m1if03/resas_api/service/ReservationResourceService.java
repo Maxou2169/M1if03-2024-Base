@@ -20,8 +20,8 @@ import fr.univlyon1.m1if.m1if03.resas_api.model.User;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import javax.naming.InvalidNameException;
 import javax.naming.NameNotFoundException;
+import javax.naming.InvalidNameException;
 import java.net.URI;
 import java.util.ArrayList;
 import java.util.List;

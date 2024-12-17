@@ -5,7 +5,6 @@ import fr.univlyon1.m1if.m1if03.resas_api.exception.BadRequestException;
 import fr.univlyon1.m1if.m1if03.resas_api.exception.DeletedReservationException;
 import fr.univlyon1.m1if.m1if03.resas_api.exception.PlayerAlreadyRegisteredException;
 import fr.univlyon1.m1if.m1if03.resas_api.exception.PlayerNotRegisteredException;
-import fr.univlyon1.m1if.m1if03.resas_api.exception.ReservationNotFoundException;
 import fr.univlyon1.m1if.m1if03.resas_api.exception.UnauthorizedException;
 import fr.univlyon1.m1if.m1if03.resas_api.service.ReservationOperationService;
 import jakarta.servlet.http.HttpServletRequest;
@@ -21,6 +20,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
+
+import javax.naming.NameNotFoundException;
 
 /**
  * Aiguillage des requêtes liées aux opérations sur les utilisateurs.
@@ -42,12 +43,12 @@ public class ReservationOperationController {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Paramètres de la requête non acceptables", e);
         } catch (UnauthorizedException e) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Utilisateur non authentifié", e);
-        } catch (ReservationNotFoundException e) {
+        } catch (NameNotFoundException e) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Réservation non trouvée", e);
         } catch (DeletedReservationException e) {
             throw new ResponseStatusException(HttpStatus.GONE, "La réservation a existé mais a été supprimée", e);
         } catch (PlayerAlreadyRegisteredException e) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Utilisateur déjà enregistré dans la réservation, ou réservation complète", e);
+            throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, "Utilisateur déjà enregistré dans la réservation, ou réservation complète", e);
         } catch (Exception e) {
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Une erreur interne s'est produite, veuillez réessayer plus tard", e);
         }
@@ -63,13 +64,13 @@ public class ReservationOperationController {
             "Paramètres de la requête non acceptables (y compris utilisateur non participant à la réservation)", e);
         } catch (UnauthorizedException e) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Utilisateur non authentifié", e);
-        } catch (ReservationNotFoundException e) {
+        } catch (NameNotFoundException e) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Réservation non trouvée", e);
         } catch (DeletedReservationException e) {
             throw new ResponseStatusException(HttpStatus.GONE, 
             "La réservation a existé mais a été supprimée", e);
         } catch (PlayerNotRegisteredException e) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Utilisateur non enregistré dans la réservation", e);
+            throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, "Utilisateur non enregistré dans la réservation", e);
         } catch (Exception e) {
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Une erreur interne s'est produite, veuillez réessayer plus tard", e);
         }
@@ -89,7 +90,7 @@ public class ReservationOperationController {
             "Paramètres de la requête non acceptables (y compris utilisateur non participant à la réservation)", e);
         } catch (UnauthorizedException e) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Utilisateur non authentifié", e);
-        } catch (ReservationNotFoundException e) {
+        } catch (NameNotFoundException e) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Réservation non trouvée", e);
         } catch (DeletedReservationException e) {
             throw new ResponseStatusException(HttpStatus.GONE, "La réservation a existé mais a été supprimée", e);
