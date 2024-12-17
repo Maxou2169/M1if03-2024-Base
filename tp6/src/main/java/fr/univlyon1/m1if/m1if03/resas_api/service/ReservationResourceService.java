@@ -13,6 +13,7 @@ import fr.univlyon1.m1if.m1if03.resas_api.dto.ReservationRequestDto;
 import fr.univlyon1.m1if.m1if03.resas_api.exception.DeletedReservationException;
 import fr.univlyon1.m1if.m1if03.resas_api.exception.UnauthorizedException;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import fr.univlyon1.m1if.m1if03.resas_api.model.User;
 
@@ -24,7 +25,9 @@ import javax.naming.InvalidNameException;
 import javax.naming.NameNotFoundException;
 import java.net.URI;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
@@ -42,15 +45,14 @@ public class ReservationResourceService {
     @Autowired
     private ConnectionManager connectionManager;
 
-    public ReservationDto getAllReservations(HttpSession session) {
-
+    public ReservationDto getAllReservations(/*HttpSession session*/) {
         List<String> userLogins = userDao.findAll().stream()
                 .map(User::getLogin)
                 .toList();
         
         List<LinkDto> resas = userLogins.stream()
                 .flatMap(login -> reservationDao.findByOwner(login).stream()
-                        .map(reservationId -> new LinkDto("reservations/"+reservationId.toString(), true))
+                        .map(reservationId -> new LinkDto("reservations/" + reservationId.toString(), false))
                 )
                 .toList();
         
@@ -59,20 +61,26 @@ public class ReservationResourceService {
     }
 
     @SuppressWarnings("unchecked")
-    public URI createReservation(ReservationRequestDto reservationDto, HttpServletRequest req, HttpSession session) 
+    public URI createReservation(ReservationRequestDto reservationDto, HttpServletRequest req, HttpServletResponse res/*, HttpSession session*/)
     throws UnauthorizedException {
-
-        Reservation reservation = new Reservation(reservationDto.courtId(), 
+        Reservation reservation = new Reservation(reservationDto.courtId(),
             connectionManager.getUser(req), 
             reservationDto.startTime(), 
             reservationDto.endTime());
 
         int reservationId = Integer.parseInt(reservationDao.add(reservation).toString());
 
-        if(session.getAttribute("ownedReservations") == null) {
-            session.setAttribute("ownedReservations", new ArrayList<Integer>());
+        if(req.getAttribute("ownedReservations") == null) {
+            req.setAttribute("ownedReservations", new ArrayList<Integer>());
         }
-        ((List<Integer>) session.getAttribute("ownedReservations")).add(reservationId);
+
+        List<Integer> l = new ArrayList<>(((List<Integer>) req.getAttribute("ownedReservations")));
+        l.add(reservationId);
+        req.setAttribute("ownedReservations", l);
+
+        Map<String, Object> valuesToUpdate = new HashMap<>();
+        valuesToUpdate.put("own", req.getAttribute("ownedReservations"));
+        connectionManager.updateUser(req, res, valuesToUpdate);
 
         return URI.create("reservations/" + reservationId);
     }
@@ -101,7 +109,7 @@ public class ReservationResourceService {
     }
 
     public ReservationDto findPlayersByReservationId(
-        int reservationId, HttpServletRequest req, HttpSession session) throws InvalidNameException, NameNotFoundException, DeletedReservationException {
+        int reservationId/*, HttpSession session*/) throws InvalidNameException, NameNotFoundException, DeletedReservationException {
         List<String> playersList = reservationDao.findOne(reservationId).getPlayers();
         List<PlayerDto> players = playersList.stream()
             .map(player -> new PlayerDto("users/" + player))
@@ -120,12 +128,8 @@ public class ReservationResourceService {
     }
 
     public void updateReservation(
-        int id, ReservationRequestDto reservationDto, HttpServletRequest req, HttpSession session) throws InvalidNameException, NameNotFoundException {
+        int id, ReservationRequestDto reservationDto/*, HttpSession session*/) throws InvalidNameException, NameNotFoundException {
         Reservation r = reservationDao.findOne(id);
-
-        if (connectionManager.getUser(req) != r.getOwnerId()) {
-            throw new UnauthorizedException("Vous n'êtes pas le propriétaire de la réservation " + id + ".");
-        }
 
         r.setCourtId(reservationDto.courtId());
         r.setStartTime(reservationDto.startTime());
@@ -135,10 +139,16 @@ public class ReservationResourceService {
     }
 
     @SuppressWarnings("unchecked")
-    public void deleteReservation(int id, HttpSession session) throws InvalidNameException, NameNotFoundException, DeletedReservationException {
+    public void deleteReservation(int id, HttpServletRequest req, HttpServletResponse res/*, HttpSession session*/) throws InvalidNameException, NameNotFoundException, DeletedReservationException {
         reservationDao.deleteById(id);
 
-        ((List<Integer>) session.getAttribute("ownedReservations")).remove(id);
+        List<Integer> l = new ArrayList<>(((List<Integer>) req.getAttribute("ownedReservations")));
+        l.remove((Object) id);
+        req.setAttribute("ownedReservations", l);
+
+        Map<String, Object> valuesToUpdate = new HashMap<>();
+        valuesToUpdate.put("own", req.getAttribute("ownedReservations"));
+        connectionManager.updateUser(req, res, valuesToUpdate);
     }
 
     /*public void registerPlayer(int id, HttpServletRequest req, HttpSession session) throws InvalidNameException, NameNotFoundException {
@@ -152,9 +162,9 @@ public class ReservationResourceService {
         reservationDao.update(id, r);
     }*/
 
-    public String getSubProprietyPlayersByReservation(int resaId, String playerId, HttpServletRequest request, HttpSession session) 
+    public String getSubProprietyPlayersByReservation(int resaId, String playerId, HttpServletRequest request/*, HttpSession session*/)
      throws IndexOutOfBoundsException, InvalidNameException, NameNotFoundException {
-        ReservationDto players = this.findPlayersByReservationId(resaId, request, session);
+        ReservationDto players = this.findPlayersByReservationId(resaId);
         players.getPlayers().get(0).setLink("users/" + playerId);
         String urlEnd = UrlDecomposer.getUrlEnd(request, 4);
         return players.getPlayers().get(resaId).getLink() + urlEnd;

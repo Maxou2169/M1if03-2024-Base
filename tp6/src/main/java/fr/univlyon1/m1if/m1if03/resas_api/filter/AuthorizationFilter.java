@@ -68,8 +68,8 @@ public class AuthorizationFilter extends HttpFilter {
                 }
                 case "reservations" -> {
                     try {
-                        if (request.getSession().getAttribute("ownedReservations") != null &&
-                                ((List<Integer>) request.getSession().getAttribute("ownedReservations")).contains(Integer.parseInt(url[1]))
+                        if (request.getAttribute("ownedReservations") != null &&
+                                ((List<Integer>) request.getAttribute("ownedReservations")).contains(Integer.parseInt(url[1]))
                         ) {
                             chain.doFilter(request, response);
                         } else {

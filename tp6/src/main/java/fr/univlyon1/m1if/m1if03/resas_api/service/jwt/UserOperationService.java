@@ -48,12 +48,9 @@ public class UserOperationService {
 
         // Ajout des réservations possédées et auxquelles il participe pour les retrouver plus facilement
         Map<String, Object> props = new HashMap<>();
-        if(!ownedReservations.isEmpty()) {
-            props.put("own", ownedReservations);
-        }
-        if(!playedReservations.isEmpty()) {
-            props.put("ply", playedReservations);
-        }
+        props.put("own", ownedReservations);
+        props.put("ply", playedReservations);
+        props.put("sub", "users/" + user.getLogin());
 
         // Passage des propriétés au ConnectionManager par un attribut de requête
         request.setAttribute("properties", props);

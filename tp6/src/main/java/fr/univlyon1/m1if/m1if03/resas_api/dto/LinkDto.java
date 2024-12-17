@@ -15,6 +15,11 @@ public class LinkDto {
         this.useHref = useHref;
     }
 
+    public LinkDto(String linkId) {
+        this.link = linkId;
+        this.useHref = false;
+    }
+
     public String getLink() {
         return link;
     }

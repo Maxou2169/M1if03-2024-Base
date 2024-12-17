@@ -2,6 +2,7 @@ package fr.univlyon1.m1if.m1if03.resas_api.controller;
 
 import fr.univlyon1.m1if.m1if03.resas_api.service.ReservationResourceService;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -38,17 +39,16 @@ public class ReservationRessourceController {
     private ReservationResourceService reservationResourceService;
 
     @GetMapping(produces = {"application/json", "application/xml"})
-    public ResponseEntity<ReservationDto> getAllReservations(HttpSession session) {
-        ReservationDto resasList = reservationResourceService.getAllReservations(session);
+    public ResponseEntity<ReservationDto> getAllReservations() {
+        ReservationDto resasList = reservationResourceService.getAllReservations();
         return ResponseEntity.ok(resasList);
     }
 
     @PostMapping(consumes = {"application/json", "application/xml", "application/x-www-form-urlencoded"})
     public ResponseEntity<Void> createReservation(@RequestBody ReservationRequestDto resaDto, 
-        HttpServletRequest req) {
+        HttpServletRequest req, HttpServletResponse res) {
         try {
-            HttpSession session = req.getSession(false);
-            return ResponseEntity.created(reservationResourceService.createReservation(resaDto, req, session)).build();
+            return ResponseEntity.created(reservationResourceService.createReservation(resaDto, req, res)).build();
         } catch (BadRequestException e) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST, 
@@ -60,6 +60,7 @@ public class ReservationRessourceController {
                     "Utilisateur non authentifié"
             );
         } catch (Exception e) {
+            System.out.println(e);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
     }
@@ -68,22 +69,22 @@ public class ReservationRessourceController {
     public ResponseEntity<ReservationDto> getReservation(@PathVariable("reservationId") int resaId) {
         try {
             return ResponseEntity.ok(reservationResourceService.getReservation(resaId));
-        } catch (ReservationNotFoundException e) {
+        } catch (ReservationNotFoundException | NameNotFoundException e) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Réservation non trouvée", e);
         } catch (UnauthorizedException e) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Utilisateur non authentifié", e);
         } catch (DeletedReservationException e) {
             throw new ResponseStatusException(HttpStatus.GONE, "La réservation a existé mais a été supprimée", e);
         } catch (Exception e) {
+            System.out.println(e);
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Une erreur interne s'est produite, veuillez réessayer plus tard", e);
         }
     }
 
     @PutMapping(value = "/{reservationId}", consumes = {"application/json", "application/xml"})
-    public ResponseEntity<Void> updateResa(@PathVariable("reservationId") int resaId, @RequestBody ReservationRequestDto resaDto, 
-        HttpSession session, HttpServletRequest req) {
+    public ResponseEntity<Void> updateResa(@PathVariable("reservationId") int resaId, @RequestBody ReservationRequestDto resaDto) {
         try {
-            reservationResourceService.updateReservation(resaId, resaDto, req, session);
+            reservationResourceService.updateReservation(resaId, resaDto);
             return ResponseEntity.noContent().build();
         } catch (BadRequestException e) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Paramètres de la requête non acceptables", e);
@@ -94,25 +95,27 @@ public class ReservationRessourceController {
         } catch (NameNotFoundException e) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Réservation non trouvée", e);
         } catch (Exception e) {
+            System.out.println(e);
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Une erreur interne s'est produite, veuillez réessayer plus tard", e);
         }        
     }
 
     @DeleteMapping("/{reservationId}")
-    public ResponseEntity<Void> deleteReservation(@PathVariable("reservationId") int resaId, HttpSession session) {
+    public ResponseEntity<Void> deleteReservation(@PathVariable("reservationId") int resaId, HttpServletRequest req, HttpServletResponse res) {
         try {
-            reservationResourceService.deleteReservation(resaId, session);
+            reservationResourceService.deleteReservation(resaId, req, res);
         } catch (BadRequestException e) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Paramètres de la requête non acceptables", e);
         } catch (UnauthorizedException e) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Utilisateur non authentifié", e);
         } catch (PlayerNotRegisteredException e) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Utilisateur non propriétaire de la réservation", e);
-        } catch (ReservationNotFoundException e) {
+        } catch (ReservationNotFoundException | NameNotFoundException e) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Réservation non trouvée", e);
         } catch (DeletedReservationException e) {
             throw new ResponseStatusException(HttpStatus.GONE, "La réservation a existé mais a été supprimée", e);
         } catch (Exception e) {
+            System.out.println(e);
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Une erreur interne s'est produite, veuillez réessayer plus tard", e);
         }  
         return ResponseEntity.noContent().build();
@@ -120,16 +123,17 @@ public class ReservationRessourceController {
 
     @GetMapping(value = "/{reservationId}/players", produces = {"application/json", "application/xml"})
     public ResponseEntity<ReservationDto> getRegisteredPlayerIds(
-        @PathVariable("reservationId") int resaId, HttpSession session, HttpServletRequest req) {
+        @PathVariable("reservationId") int resaId) {
         try {
-            ReservationDto players = reservationResourceService.findPlayersByReservationId(resaId, req, session);
+            ReservationDto players = reservationResourceService.findPlayersByReservationId(resaId);
             return ResponseEntity.ok(players);
-        } catch (ReservationNotFoundException e) {
+        } catch (ReservationNotFoundException | NameNotFoundException e) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Réservation non trouvée", e);
         } catch (DeletedReservationException e) {
             throw new ResponseStatusException(HttpStatus.GONE, 
             "La réservation a existé mais a été supprimée", e);
         } catch (Exception e) {
+            System.out.println(e);
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Une erreur interne s'est produite, veuillez réessayer plus tard", e);
         }
     }
@@ -143,15 +147,16 @@ public class ReservationRessourceController {
         try {
             return ResponseEntity
                     .status(HttpStatus.FOUND)
-                    .header("Link", reservationResourceService.getSubProprietyPlayersByReservation(resaId, playerId, req, session))
+                    .header("Link", reservationResourceService.getSubProprietyPlayersByReservation(resaId, playerId, req))
                     .build();
         } catch (UnauthorizedException e) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Utilisateur non authentifié", e);
-        } catch (ReservationNotFoundException e) {
+        } catch (ReservationNotFoundException | NameNotFoundException e) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Réservation non trouvée", e);
         } catch (DeletedReservationException e) {
             throw new ResponseStatusException(HttpStatus.GONE, "La réservation a existé mais a été supprimée", e);
-        } catch (Exception e) {
+        }catch (Exception e) {
+            System.out.println(e);
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Une erreur interne est survenue", e);
         }
     }

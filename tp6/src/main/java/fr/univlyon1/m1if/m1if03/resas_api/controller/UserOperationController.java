@@ -1,7 +1,7 @@
 package fr.univlyon1.m1if.m1if03.resas_api.controller;
 
 import fr.univlyon1.m1if.m1if03.resas_api.model.User;
-import fr.univlyon1.m1if.m1if03.resas_api.service.UserOperationService;
+import fr.univlyon1.m1if.m1if03.resas_api.service.jwt.UserOperationService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Autowired;
