@@ -6,6 +6,8 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.stereotype.Service;
 
+import java.util.Map;
+
 /**
  * Gestion de la connexion par session HTTP classique.
  */
@@ -41,10 +43,24 @@ public class HttpSessionConnectionManager implements ConnectionManager {
     }
 
     @Override
-    public void updateUser(HttpServletRequest request, HttpServletResponse response, String name) {
+    public void updateUser(HttpServletRequest request, HttpServletResponse response, Map<String, Object> properties) {
         HttpSession session = request.getSession(false);
-        User user = (User) session.getAttribute("user");
-        user.setName(name);
-        session.setAttribute("user", user);
+        for(String key : properties.keySet()) {
+            if(key.equals("name")) {
+                User user = (User) session.getAttribute("user");
+                user.setName((String) properties.get(key));
+                session.setAttribute("user", user);
+            } else if(properties.get(key) != null) {
+                session.setAttribute(key, properties.get(key));
+            } else {
+                session.removeAttribute(key);
+            }
+        }
+    }
+
+    @Override
+    public Object getUserProperty(HttpServletRequest request, String key) {
+        HttpSession session = request.getSession(false);
+        return session.getAttribute(key);
     }
 }

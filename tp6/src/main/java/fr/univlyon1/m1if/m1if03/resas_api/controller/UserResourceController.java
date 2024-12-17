@@ -1,12 +1,13 @@
 package fr.univlyon1.m1if.m1if03.resas_api.controller;
 
-import fr.univlyon1.m1if.m1if03.resas_api.dto.UserDto;
+import fr.univlyon1.m1if.m1if03.resas_api.dto.*;
 import fr.univlyon1.m1if.m1if03.resas_api.exception.PlayerNotRegisteredException;
+import fr.univlyon1.m1if.m1if03.resas_api.exception.ReservationNotFoundException;
 import fr.univlyon1.m1if.m1if03.resas_api.exception.UnauthorizedException;
 import fr.univlyon1.m1if.m1if03.resas_api.model.User;
-import fr.univlyon1.m1if.m1if03.resas_api.service.UserResourceService;
-import fr.univlyon1.m1if.m1if03.resas_api.dto.ReservationDto;
+import fr.univlyon1.m1if.m1if03.resas_api.service.jwt.UserResourceService;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -35,8 +36,8 @@ public class UserResourceController {
     private UserResourceService userResourceService;
 
     @GetMapping(produces = {"application/json", "application/xml"})
-    public ResponseEntity<UserDto> getAllUsers() {
-        UserDto userList = userResourceService.getAllUsers();
+    public ResponseEntity<UsersResponseDto> getAllUsers() {
+        UsersResponseDto userList = userResourceService.getAllUsersDto();
         return ResponseEntity.ok(userList);
     }
 
@@ -53,9 +54,9 @@ public class UserResourceController {
     }
 
     @GetMapping(value = "/{userId}", produces = {"application/json", "application/xml"})
-    public ResponseEntity<UserDto> getUser(@PathVariable String userId, HttpServletRequest req) {
+    public ResponseEntity<UserResponseDto> getUser(@PathVariable String userId, HttpServletRequest req) {
         try {
-            return ResponseEntity.ok(userResourceService.getUser(userId, req));
+            return ResponseEntity.ok(userResourceService.getUserDto(userId));
         } catch (UnauthorizedException e) {
             throw new ResponseStatusException(
                     HttpStatus.UNAUTHORIZED, 
@@ -70,12 +71,12 @@ public class UserResourceController {
     }
 
     @PutMapping(value = "/{userId}", consumes = {"application/json", "application/xml"})
-    public ResponseEntity<Void> updateUser(@PathVariable String userId, @RequestBody User user, HttpServletRequest req) {
+    public ResponseEntity<Void> updateUser(@PathVariable String userId, @RequestBody User user, HttpServletRequest req, HttpServletResponse res) {
         try {
             userResourceService.createUser(user);
             return ResponseEntity.created(URI.create("users/" + userId)).build();
         } catch (NameAlreadyBoundException e) {
-            userResourceService.updateUser(userId, user, req);
+            userResourceService.updateUser(userId, user, req, res);
             return ResponseEntity.noContent().build();
         }
     }
@@ -84,18 +85,17 @@ public class UserResourceController {
     public ResponseEntity<Void> deleteUser(@PathVariable String userId) {
         try {
             userResourceService.deleteUser(userId);
-            return ResponseEntity.noContent().build();
-        } catch (UnauthorizedException e) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Utilisateur non authentifié", e);
-        } catch (NameNotFoundException e) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Utilisateur non trouvée", e);
-        } catch (Exception e) {
-            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Une erreur interne s'est produite, veuillez réessayer plus tard", e);
+        } catch (NameNotFoundException ignored) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "Utilisateur " + userId + " inconnu."
+            );
         }
+        return ResponseEntity.noContent().build();
     }
 
     @GetMapping(value = "/{userId}/name", produces = {"application/json", "application/xml"})
-    public ResponseEntity<String> getUserName(@PathVariable String userId) {
+    public ResponseEntity<NamePropertyUserResponseDto> getUserName(@PathVariable String userId) {
         try {
             return ResponseEntity.ok(userResourceService.getUserName(userId));
         } catch (NameNotFoundException e) {
@@ -107,8 +107,8 @@ public class UserResourceController {
     }
 
     @GetMapping(value = "/{userId}/ownedReservations", produces = {"application/json", "application/xml"})
-    public ResponseEntity<ReservationDto> getUserOwnedReservations(@PathVariable String userId) {
-        ReservationDto registeredReservations = userResourceService.getReservationsOwnedByUser(userId);
+    public ResponseEntity<OwnedReservationsPropertyUserResponseDto> getUserOwnedReservations(@PathVariable String userId) {
+        OwnedReservationsPropertyUserResponseDto registeredReservations = userResourceService.getReservationsOwnedByUser(userId);
 
         return ResponseEntity.ok(registeredReservations);
     }
@@ -131,12 +131,12 @@ public class UserResourceController {
     }
 
     @GetMapping(value = "/{userId}/registeredReservations", produces = {"application/json", "application/xml"})
-    public ResponseEntity<ReservationDto> getUserRegisteredReservations(@PathVariable String userId) {
+    public ResponseEntity<RegisteredReservationsPropertyUserResponseDto> getUserRegisteredReservations(@PathVariable String userId) {
         try {
             return ResponseEntity.ok(userResourceService.getReservationsPlayedByUser(userId));
         } catch (UnauthorizedException e) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Utilisateur non authentifié", e);
-        } catch (NameNotFoundException e) {
+        } catch (ReservationNotFoundException e) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Utilisateur non trouvée", e);
         } catch (PlayerNotRegisteredException e) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Utilisateur authentifié avec un autre login", e);
@@ -148,7 +148,7 @@ public class UserResourceController {
     @GetMapping("/{userId}/registeredReservations/{reservationIndex}/**")
     public ResponseEntity<Void> getUserRegisteredReservationsSubProperty(@PathVariable String userId,
                                                                          @PathVariable int reservationIndex,
-                                                                         HttpServletRequest request) throws NameNotFoundException {
+                                                                         HttpServletRequest request) {
         try {
             return ResponseEntity
                     .status(HttpStatus.FOUND)
@@ -162,4 +162,3 @@ public class UserResourceController {
         }
     }
 }
-

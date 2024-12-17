@@ -116,7 +116,7 @@ paths:
       tags:
         - "Users"
       summary: "Créer ou mettre à jour un utilisateur"
-      description: "Crée un utilisateur s'il est \"complet\" et le met à jour si seul le champ nom est passé en paramètre"
+      description: "Crée un utilisateur s'il n'existe pas ou le met à jour si le login correspond à un utilisateur existant"
       operationId: "updateUser"
       parameters:
         - name: userId
@@ -159,8 +159,6 @@ paths:
           description: "Utilisateur non authentifié"
         '403':
           description: "Utilisateur authentifié avec un autre login"
-        '404':
-          description: "Utilisateur non trouvé"
       security:
         - bearerAuth: []
     delete:

@@ -1,9 +1,9 @@
 package fr.univlyon1.m1if.m1if03.resas_api;
 
+import fr.univlyon1.m1if.m1if03.resas_api.connection.JwtConnectionManager;
 import fr.univlyon1.m1if.m1if03.resas_api.dao.ReservationDao;
 import fr.univlyon1.m1if.m1if03.resas_api.dao.UserDao;
 import fr.univlyon1.m1if.m1if03.resas_api.connection.ConnectionManager;
-import fr.univlyon1.m1if.m1if03.resas_api.connection.HttpSessionConnectionManager;
 import fr.univlyon1.m1if.m1if03.resas_api.util.ResasJwtTokenProvider;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -47,7 +47,7 @@ public class ResasApiApplication {
 	@Bean
 	@ApplicationScope
 	public ConnectionManager connectionManager() {
-		return new HttpSessionConnectionManager();
+		return new JwtConnectionManager();
 	}
 
 	@Bean

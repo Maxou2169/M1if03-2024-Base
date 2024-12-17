@@ -15,8 +15,8 @@ import java.io.IOException;
 
 /**
  * Filtre d'authentification.
- * N'autorise l'accès qu'aux clients ayant déjà une session existante ou ayant rempli le formulaire de la page <code>index.html</code>.
- * Dans ce dernier cas, le filtre crée la session de l'utilisateur, crée un objet User et l'ajoute en attribut de la session.
+ * N'autorise l'accès qu'aux clients déjà connectés ou ayant rempli le formulaire de la page <code>index.html</code>.
+ * Dans ce dernier cas, le filtre crée la session / génère le token de l'utilisateur, crée un objet User et l'ajoute en attribut de la session.
  * Laisse toutefois passer les URLs "/" et "/index.html".
  */
 @Component
@@ -33,6 +33,7 @@ public class AuthenticationFilter extends HttpFilter {
 
         // Laisse passer les URLs ne nécessitant pas d'authentification et les requêtes par des utilisateurs authentifiés
         if(
+                (request.getMethod().equals("OPTIONS")) ||
                 (!url.startsWith("/users/") && !url.startsWith("/reservations")) || // /users/ avec un slash à la fin pour laisser passer /users
                 (url.startsWith("/users/") && request.getMethod().equals("DELETE")) ||
                 (url.equals("/users/login") && request.getMethod().equals("POST")) ||
@@ -40,6 +41,11 @@ public class AuthenticationFilter extends HttpFilter {
                 url.startsWith("/users/hello") ||
                 connectionManager.isConnected(request)
         ) {
+            if (connectionManager.isConnected(request)) {
+                // Load the values of the token
+                request.setAttribute("playedReservations", connectionManager.getUserProperty(request, "ply"));
+                request.setAttribute("ownedReservations", connectionManager.getUserProperty(request, "own"));
+            }
             chain.doFilter(request, response);
             return;
         }

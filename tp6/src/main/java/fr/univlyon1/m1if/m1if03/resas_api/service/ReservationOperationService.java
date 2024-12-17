@@ -10,13 +10,16 @@ import fr.univlyon1.m1if.m1if03.resas_api.exception.PlayerAlreadyRegisteredExcep
 import fr.univlyon1.m1if.m1if03.resas_api.exception.PlayerNotRegisteredException;
 import fr.univlyon1.m1if.m1if03.resas_api.connection.ConnectionManager;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import javax.naming.InvalidNameException;
 import javax.naming.NameNotFoundException;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Méthodes de service du contrôleur d'opérations métier sur les réservations.
@@ -30,7 +33,7 @@ public class ReservationOperationService {
     private ConnectionManager connectionManager;
 
     @SuppressWarnings("unchecked")
-    public void registerUserToReservation(int reservationId, HttpServletRequest request) throws
+    public void registerUserToReservation(int reservationId, HttpServletRequest request, HttpServletResponse res) throws
             InvalidNameException, NameNotFoundException, CompleteReservationException, PlayerAlreadyRegisteredException, DeletedReservationException {
         Reservation reservation = reservationDao.findOne(reservationId);
         if(reservation.isCompleted()) {
@@ -42,29 +45,34 @@ public class ReservationOperationService {
             throw new PlayerAlreadyRegisteredException("Vous êtes déjà inscrit.e à la réservation " + reservationId + ".");
         }
 
-        // Ajout de la réservation dans la session pour retrouver plus facilement les playedReservations
-        if(request.getSession().getAttribute("playedReservations") == null) {
-            request.getSession().setAttribute("playedReservations", new ArrayList<Integer>());
-        }
-        List<Integer> playedReservations = new ArrayList<>((List<Integer>) request.getSession().getAttribute("playedReservations"));
-        playedReservations.add(reservationId);
-        request.getSession().setAttribute("playedReservations", playedReservations);
+        List<Integer> l = new ArrayList<>((List<Integer>) request.getAttribute("playedReservations"));
+        l.add((Integer) reservationId);
+        request.setAttribute("playedReservations", l);
+
+        Map<String, Object> valuesToChange = new HashMap<>();
+        valuesToChange.put("ply", l);
+        connectionManager.updateUser(request, res, valuesToChange);
     }
 
     @SuppressWarnings("unchecked")
-    public void unregisterUserFromReservation(int reservationId, HttpServletRequest request) throws
+    public void unregisterUserFromReservation(int reservationId, HttpServletRequest req, HttpServletResponse res) throws
             InvalidNameException, NameNotFoundException, PlayerNotRegisteredException, DeletedReservationException {
         Reservation reservation = reservationDao.findOne(reservationId);
-        String userId = connectionManager.getUser(request);
+        String userId = connectionManager.getUser(req);
         if(!reservation.removePlayer(userId)) {
             throw new PlayerNotRegisteredException("Vous n'êtes pas inscrit.e à la réservation " + reservationId + ".");
         }
 
         // Tricky : la méthode remove de List peut prendre un int -> remove by index ...ou un Object -> remove by value
         // Ici, l'Object est de type Integer -> confusion
-        List<Integer> playedReservations = new ArrayList<>((List<Integer>) request.getSession().getAttribute("playedReservations"));
-        playedReservations.remove((Object) reservationId);
-        request.getSession().setAttribute("playedReservations", playedReservations);
+
+        List<Integer> l = new ArrayList<>((List<Integer>) req.getAttribute("playedReservations"));
+        l.remove((Object) reservationId);
+        req.setAttribute("playedReservations", l);
+
+        Map<String, Object> valuesToChange = new HashMap<>();
+        valuesToChange.put("ply", l);
+        connectionManager.updateUser(req, res, valuesToChange);
     }
 
     public void addComment(int reservationId, CommentRequestDto commentDto, HttpServletRequest request) throws
