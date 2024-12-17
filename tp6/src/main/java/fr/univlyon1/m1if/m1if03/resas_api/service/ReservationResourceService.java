@@ -14,10 +14,8 @@ import fr.univlyon1.m1if.m1if03.resas_api.exception.DeletedReservationException;
 import fr.univlyon1.m1if.m1if03.resas_api.exception.UnauthorizedException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import jakarta.servlet.http.HttpSession;
 import fr.univlyon1.m1if.m1if03.resas_api.model.User;
 
-//import org.attoparser.dom.Comment;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -139,7 +137,8 @@ public class ReservationResourceService {
     }
 
     @SuppressWarnings("unchecked")
-    public void deleteReservation(int id, HttpServletRequest req, HttpServletResponse res/*, HttpSession session*/) throws InvalidNameException, NameNotFoundException, DeletedReservationException {
+    public void deleteReservation(int id, HttpServletRequest req, HttpServletResponse res)
+            throws InvalidNameException, NameNotFoundException, DeletedReservationException {
         reservationDao.deleteById(id);
 
         List<Integer> l = new ArrayList<>(((List<Integer>) req.getAttribute("ownedReservations")));

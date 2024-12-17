@@ -24,6 +24,7 @@ public class ReservationDto {
     private List<String> ownedReservations;
     private List<LinkDto> registeredReservations; 
 
+
     public ReservationDto(String courtId, String ownerId, LocalDateTime startTime, LocalDateTime endTime, 
         List<PlayerDto> players, List<CommentDto> comments, List<LinkDto> resaLink, List<String> ownedReservations, List<LinkDto> registeredReservations) {
         this.courtId = courtId;

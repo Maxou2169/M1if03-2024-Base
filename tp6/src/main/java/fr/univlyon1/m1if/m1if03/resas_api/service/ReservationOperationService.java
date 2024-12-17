@@ -16,7 +16,6 @@ import org.springframework.stereotype.Service;
 
 import javax.naming.InvalidNameException;
 import javax.naming.NameNotFoundException;
-import java.lang.reflect.Array;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;

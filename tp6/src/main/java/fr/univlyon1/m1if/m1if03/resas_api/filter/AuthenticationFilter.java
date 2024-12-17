@@ -1,7 +1,6 @@
 package fr.univlyon1.m1if.m1if03.resas_api.filter;
 
 import fr.univlyon1.m1if.m1if03.resas_api.connection.ConnectionManager;
-import fr.univlyon1.m1if.m1if03.resas_api.util.ResasJwtTokenProvider;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebFilter;
@@ -13,8 +12,6 @@ import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.Map;
 
 /**
  * Filtre d'authentification.

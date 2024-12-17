@@ -155,7 +155,7 @@ public class ReservationRessourceController {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Réservation non trouvée", e);
         } catch (DeletedReservationException e) {
             throw new ResponseStatusException(HttpStatus.GONE, "La réservation a existé mais a été supprimée", e);
-        }catch (Exception e) {
+        } catch (Exception e) {
             System.out.println(e);
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Une erreur interne est survenue", e);
         }

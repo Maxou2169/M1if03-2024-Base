@@ -58,7 +58,7 @@ public class UserOperationService {
     }
 
     /**
-     * Méthode appelant la déconnexion dans le <code>ConnectionManager</code>
+     * Méthode appelant la déconnexion dans le <code>ConnectionManager</code>.
      * @param request Inutilisée en JWT
      */
     public void logout(HttpServletRequest request) {
