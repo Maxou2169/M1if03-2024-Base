@@ -44,6 +44,8 @@ public class ReservationCacheFilter extends HttpFilter {
                     System.out.println("Header but no cache for");
                     System.out.println(this.getLastPartOfUrl(req));
                 }
+            } else {
+                cache.put(this.getLastPartOfUrl(req), new Date());
             }
         } else { // Then we are in a PUT, POST, DELETE
             cache.put(this.getLastPartOfUrl(req), new Date());
