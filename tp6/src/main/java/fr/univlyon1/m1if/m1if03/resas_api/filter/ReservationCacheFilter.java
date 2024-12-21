@@ -16,41 +16,75 @@ import java.io.IOException;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
-/**
- * Le filtre de cache des réservations
- */
 public class ReservationCacheFilter extends HttpFilter {
-    private static final Map<String, Date> cache = new HashMap<>();
+    private static final Map<String, Date> cache = new ConcurrentHashMap<>();
 
+    // Truncate Date to second precision
+    private Date truncateToSecond(Date date) {
+        return new Date(date.getTime() / 1000 * 1000);
+    }
+
+    // Get the last part of a URI
+    private String getLastPartOfUrl(String uri) {
+        if (uri == null || uri.isEmpty()) return "";
+        String[] parts = uri.split("/");
+        return parts.length > 0 ? parts[1] : "";
+    }
+
+    // Overload for HttpServletRequest
     private String getLastPartOfUrl(HttpServletRequest request) {
-        String uri = request.getRequestURI(); // Get the full URI
-        String[] parts = uri.split("/"); // Split the URI by "/"
-        return parts.length > 0 ? parts[parts.length - 1] : ""; // Get the last part
+        return this.getLastPartOfUrl(request.getRequestURI());
     }
 
     @Override
     public void doFilter(HttpServletRequest req, HttpServletResponse res, FilterChain filterChain) throws IOException, ServletException {
-        if (req.getMethod().equals("GET")) {
-            if (req.getHeader("If-Modified-Since") != null) {
-                Date ifModified = new Date(req.getDateHeader("If-Modified-Since"));
-                if (cache.containsKey(this.getLastPartOfUrl(req))) {
-                    if (ifModified.after(cache.get(this.getLastPartOfUrl(req)))) {
-                        res.sendError(HttpServletResponse.SC_NOT_MODIFIED, "Not Modified");
-                        return;
-                    }
-                } else {
-                    cache.put(this.getLastPartOfUrl(req), new Date());
-                    System.out.println("Header but no cache for");
-                    System.out.println(this.getLastPartOfUrl(req));
+        String urlPart = this.getLastPartOfUrl(req); // Compute once per request
+        System.out.println("Processing request for: " + urlPart);
+
+        if ("GET".equalsIgnoreCase(req.getMethod())) {
+            handleGetRequest(req, res, urlPart);
+        } else { // PUT, POST, DELETE
+            cache.put(urlPart, truncateToSecond(new Date()));
+        }
+
+        res.setDateHeader("Last-Modified", truncateToSecond(new Date()).getTime());
+        filterChain.doFilter(req, res);
+
+        if ("POST".equalsIgnoreCase(req.getMethod())) {
+            handlePostResponse(res);
+        }
+    }
+
+    private void handleGetRequest(HttpServletRequest req, HttpServletResponse res, String urlPart) throws IOException {
+        String ifModifiedSinceHeader = req.getHeader("If-Modified-Since");
+
+        if (ifModifiedSinceHeader != null) {
+            long ifModifiedSince = req.getDateHeader("If-Modified-Since");
+            if (ifModifiedSince != -1) { // Valid header
+                Date ifModifiedDate = new Date(ifModifiedSince);
+                Date cachedDate = cache.get(urlPart);
+
+                if (cachedDate != null && !ifModifiedDate.before(cachedDate)) {
+                    res.sendError(HttpServletResponse.SC_NOT_MODIFIED, "Not Modified");
+                    return;
                 }
             } else {
-                cache.put(this.getLastPartOfUrl(req), new Date());
+                System.err.println("Invalid If-Modified-Since header: " + ifModifiedSinceHeader);
             }
-        } else { // Then we are in a PUT, POST, DELETE
-            cache.put(this.getLastPartOfUrl(req), new Date());
         }
-        res.setDateHeader("Last-Modified", System.currentTimeMillis() / 1000 * 1000);
-        filterChain.doFilter(req, res);
+
+        // Update the cache if no valid header
+        cache.put(urlPart, truncateToSecond(new Date()));
+    }
+
+    private void handlePostResponse(HttpServletResponse res) {
+        String locationHeader = res.getHeader("Location");
+
+        if (locationHeader != null) {
+            String locationPart = this.getLastPartOfUrl(locationHeader);
+            cache.put(locationPart, truncateToSecond(new Date()));
+        }
     }
 }
