@@ -64,6 +64,29 @@ function loadUserCount() {
     }).catch((err) => {
         console.error("In loadUserCount: " + err);
     });
+
+    if (!localUser)
+        return; // In case the user is not logged in for the moment
+
+    sendRequest(`/users/${localUser.login}`, "GET", null, true)
+        .then((response) => {
+            if(response.ok && response.headers.get("Content-Type").includes("application/json")) {
+                return response.json();
+            } else {
+                throw new Error("Response is error (" + response.status + ") or does not contain JSON (" + response.headers.get("Content-Type") + ").");
+            }
+        }).then((json) => {
+        if(Array.isArray(json.ownedReservations)) {
+            document.getElementById("userName").innerText = localUser.name;
+            document.getElementById("ownedReservations").innerText = json.ownedReservations.length;
+            document.getElementById("registeredReservations").innerText = json.registeredReservations.length;
+
+        } else {
+            throw new Error(json.users + " is not an array.");
+        }
+    }).catch((err) => {
+        console.error("In loadUserCount: " + err);
+    });
 }
 
 /**
