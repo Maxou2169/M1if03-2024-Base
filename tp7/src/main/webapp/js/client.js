@@ -190,10 +190,11 @@ function connect() {
                 token = response.headers.get("Authorization").substring(7);
                 console.log("In login: Authorization = " + token);
                 location.hash = "#index";
-                displayConnected(true);
                 sendRequest("/users/" + body.login, "GET")
                     .then((response) => (response.json()).then((user) => {
-                        localUser = user;
+                    localUser = user;
+                    templateHeader(user);
+                    displayConnected(true);
                         console.log("Login\nlocalUser :" + JSON.stringify(localUser));
                     }));
             } else {

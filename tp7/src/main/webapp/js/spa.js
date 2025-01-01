@@ -125,6 +125,10 @@ function getFormattedTime(timeStamp) {
 //#endregion Affichage
 
 //#region Templating
+function templateHeader(user) {
+    return template(user, 'headerTemplate', 'header-wrapper')
+}
+
 /**
  * Exemple d'utilisation de la fonction de templating pour un utilisateur.
  * @param user Les données reçues du serveur représentant l'utilisateur à templater
@@ -157,6 +161,6 @@ function templateReservations(reservations) {
  */
 function template(data, templateId, targetId) {
     const template = document.getElementById(templateId).innerHTML;
-//    document.getElementById(targetId).innerHTML = Mustache.render(template, data);
+    document.getElementById(targetId).innerHTML = Mustache.render(template, data);
 }
 //#endregion Templating

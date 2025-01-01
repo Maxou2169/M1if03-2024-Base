@@ -16,11 +16,15 @@
 <body>
 <header>
     <h1 class="header-titre">MIF-RESAS</h1>
-    <div class="wrapper">
-        <p class="header-user requiresConnection">Bonjour <strong>Toto</strong></p>
-        <p class="header-deco requiresConnection"><a href='#deco'>Déconnexion</a></p>
-    </div>
+    <script id="headerTemplate" type="x-tmpl-mustache">
+        <div class="wrapper">
+            <p class="header-user requiresConnection">Bonjour <strong>{{ name }}</strong></p>
+            <p class="header-deco requiresConnection"><a href='#deco'>Déconnexion</a></p>
+        </div>
+    </script>
+    <div id="header-wrapper"></div>
     <!--
+        DONE?
         TODO faire en sorte de n'afficher la dernière div que si l'utilisateur est connecté.
     -->
 </header>
