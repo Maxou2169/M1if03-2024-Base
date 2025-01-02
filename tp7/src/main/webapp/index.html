@@ -313,7 +313,51 @@
                 <button type="button" class="btn btn-danger" id="reservationDeleteButton">Supprimer cette reservation</button>
             </div>
         </section>
-        <script id="reservationTemplate" type="x-tmpl-mustache"></script>
+        <script id="reservationTemplate" type="x-tmpl-mustache">
+            <h2>Détails de la réservation</h2>
+            <table>
+                <tr>
+                    <td class="align-top"><em>Court</em></td>
+                    <td><span id="court_update_input" contenteditable="true">{{courtId}}</span></td>
+                </tr>
+                <tr>
+                    <td class="align-top"><em>Date et heure de Début</em></td>
+                    <td><p>{{startTime}}</p></td>
+                </tr>
+                <tr>
+                    <td class="align-top"><em>Date et heure de Fin</em></td>
+                    <td><p>{{endTime}}</p></td>
+                </tr>
+                <tr>
+                    <td class="align-top"><em>Organisateur</em></td>
+                    <td><a href="#user/{{ownerId}}">{{ownerId}}</a><br>&nbsp;</td>
+                </tr>
+                <tr>
+                    <td class="align-top"><em>Joueurs</em></td>
+                    <td>
+                        <ul>
+                            {{#players}}
+                                <li><a href="#user/{{link}}">{{link}}</a>&nbsp;&nbsp;<button type="button" class="btn btn-secondary" id="toggleRegistrationButton">Me désinscrire</button></li>
+                            {{/players}}
+                        </ul>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="align-top"><em>Commentaires</em></td>
+                    <td>
+                        <ul>
+                            {{#comments}}
+                                <li><a href="#user/{{authorId}}">{{authorId}}</a> : {{content}}</li>
+                            {{/comments}}
+                        </ul>
+                        <textarea name='commentData' id="commentTextArea"></textarea>
+                    <td class="align-bottom">
+                        <button type="button" class="btn btn-secondary" id="addCommentButton" onclick="handleCommentPost()">Commenter</button>
+                    </td>
+                </tr>
+            </table>
+            <br>
+        </script>
         <!--
             TODO tout le template sans la possibilité de mise à jour
             TODO rajouter (après le templating) la possibilité à l'utilisateur de modifier la réservation s'il en est propriétaire

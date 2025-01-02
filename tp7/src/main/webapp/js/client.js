@@ -152,6 +152,22 @@ function loadReservationList() {
 }
 
 /**
+ * 
+ * @param {int} resaId The reservation id 
+ */
+function handleCommentPost() {
+    const resaId = window.location.href.split("/").at(-1)
+    const commentContentTextArea = document.querySelector("#commentTextArea");
+    const content = commentContentTextArea.value;
+
+    sendRequest(`/reservations/${resaId}/comment`, "POST", {content}, true)
+    .then((res) => {
+        loadReservation(resaId);
+    });
+
+}
+
+/**
  * Charge une réservation et template la vue "reservation" avec cette réservation.
  * @param resaId L'ID de la réservation à templater
  */
