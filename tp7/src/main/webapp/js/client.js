@@ -71,8 +71,13 @@ function loadUserCount() {
 
     if (!localUser)
         return; // In case the user is not logged in for the moment
+    else {
+        document.getElementById("userName").innerText = localUser.name;
+        document.getElementById("ownedReservations").innerText = localUser.ownedReservations.length;
+        document.getElementById("registeredReservations").innerText = localUser.registeredReservations.length;
+    }
 
-    sendRequest(`/users/${localUser.login}`, "GET", null, true)
+    /*sendRequest(`/users/${localUser.login}`, "GET", null, true)
         .then((response) => {
             if(response.ok && response.headers.get("Content-Type").includes("application/json")) {
                 return response.json();
@@ -81,6 +86,7 @@ function loadUserCount() {
             }
         }).then((json) => {
         if(Array.isArray(json.ownedReservations)) {
+            console.log("In loadUserCount:", json.ownedReservations);
             document.getElementById("userName").innerText = localUser.name;
             document.getElementById("ownedReservations").innerText = json.ownedReservations.length;
             document.getElementById("registeredReservations").innerText = json.registeredReservations.length;
@@ -90,7 +96,7 @@ function loadUserCount() {
         }
     }).catch((err) => {
         console.error("In loadUserCount: " + err);
-    });
+    });*/
 }
 
 /**
@@ -103,6 +109,7 @@ async function loadUser(login) {
             .then((response) => {
                 if (response.ok && response.headers.get("Content-Type").includes("application/json")) {
                     response.json().then(async (user) => {
+                        user.ownedReservations = await getOwnedReservations(user);
                         newOwnedReservations = [];
                         if(user.ownedReservations!= null) {
                             for (const resa of user.ownedReservations) {
@@ -110,10 +117,10 @@ async function loadUser(login) {
                                 const reservationDetails = await getReservationDetails(resaId);
                                 newOwnedReservations.push(reservationDetails, resaId);
                             }
-                            localUser.ownedReservations = newOwnedReservations;
+                            user.ownedReservations = newOwnedReservations;
                         }
                         
-
+                        user.registeredReservations = await getRegisteredReservations(user);
                         newRegisteredReservations = [];
                         if(user.registeredReservations!= null) {
                             for (const resa of user.registeredReservations) {
@@ -121,9 +128,9 @@ async function loadUser(login) {
                                 const reservationDetails = await getReservationDetails(resaId);
                                 newRegisteredReservations.push(reservationDetails, resaId);
                             }
-                            localUser.registeredReservations = newRegisteredReservations;
+                            user.registeredReservations = newRegisteredReservations;
                         }
-                            templateUser(localUser);
+                            templateUser(user);
                     });
                 } else {
                     throw new Error("Bad response code (" + response.status + ").");
@@ -134,6 +141,7 @@ async function loadUser(login) {
                 console.error("In loadUser: " + err);
             });
     } else {
+        localUser.ownedReservations = await getOwnedReservations(localUser);
         newOwnedReservations = [];
         if(localUser.ownedReservations!= null) {
             for (const resa of localUser.ownedReservations) {
@@ -144,6 +152,7 @@ async function loadUser(login) {
             localUser.ownedReservations = newOwnedReservations;
         }
 
+        localUser.registeredReservations = await getRegisteredReservations(localUser);
         newRegisteredReservations = [];
         if(localUser.registeredReservations!= null) {
             for (const resa of localUser.registeredReservations) {
@@ -155,6 +164,40 @@ async function loadUser(login) {
         }
         templateUser(localUser);
     }
+}
+
+function getOwnedReservations(user) {
+    return sendRequest("/users/" + user.login + "/ownedReservations", "GET")
+        .then((response) => {
+            if (response.ok && response.headers.get("Content-Type").includes("application/json")) {
+                return response.json().then((data) => {
+                    return data.ownedReservations;
+                });
+            } else {
+                throw new Error("Bad response code (" + response.status + ").");
+            }
+        })
+        .catch((err) => {
+            console.error("Error in getOwnedReservations:", err);
+            throw err;
+        });
+}
+
+function getRegisteredReservations(user) {
+    return sendRequest("/users/" + user.login + "/registeredReservations", "GET")
+        .then((response) => {
+            if (response.ok && response.headers.get("Content-Type").includes("application/json")) {
+                return response.json().then((data) => {
+                    return data.registeredReservations;
+                });
+            } else {
+                throw new Error("Bad response code (" + response.status + ").");
+            }
+        })
+        .catch((err) => {
+            console.error("Error in getRegisteredReservations:", err);
+            throw err;
+        });
 }
 
 function getReservationDetails(reservationId) {
@@ -298,12 +341,16 @@ function connect() {
                 console.log("In login: Authorization = " + token);
                 location.hash = "#index";
                 sendRequest("/users/" + body.login, "GET")
-                    .then((response) => (response.json()).then((user) => {
-                    localUser = user;
-                    templateHeader(user);
-                    displayConnected(true);
-                        console.log("Login\nlocalUser :" + JSON.stringify(localUser));
-                    }));
+                    .then((response) => {
+                        response.json().then(async (user) => {
+                            localUser = user;
+                            localUser.ownedReservations = await getOwnedReservations(localUser);
+                            localUser.registeredReservations = await getRegisteredReservations(localUser);
+                            templateHeader(user);
+                            displayConnected(true);
+                            console.log("Login\nlocalUser :" + JSON.stringify(localUser));
+                        });
+                    });
             } else {
                 throw new Error("Bad response code (" + response.status + ").");
             }
