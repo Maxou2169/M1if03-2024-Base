@@ -45,6 +45,23 @@ function getReservationResume(reservationResponse, resaId) {
     return result;
 }
 
+/**
+ * Renvoie le résumé d'une réservation prêt à être templaté dans les vues de type liste
+ * @param reservationResponse Le résultat de la promesse "response.json()" après récupération d'une réservation
+ * @param resaId L'ID de la réservation (qui n'est pas dans le JSON de la réponse)
+ * @returns {{resaId: *, courtId: *, ownerId, startDate: *, startTime}} Le résumé de la réservation
+ */
+function getReservationAsOwner(reservationResponse, resaId) {
+    return {
+        ...reservationResponse,
+        //resaId: resaId.replace("reservations/", "reservation/"),
+        courtId: reservationResponse.courtId,
+        ownerId: reservationResponse.ownerId,
+        startDate: reservationResponse.startTime.split("T")[0],
+        startTime: getFormattedTime(new Date(reservationResponse.startTime)),
+        endTime: getFormattedTime(new Date(new Date(reservationResponse.endTime) - new Date(reservationResponse.startTime)))
+    };
+}
 //#endregion Modèle
 
 //#region Requêtes asynchrones
@@ -275,7 +292,34 @@ function handleCommentPost() {
     .then((res) => {
         loadReservation(resaId);
     });
+}
 
+function handleUpdateReservation() {
+    const resaId = window.location.href.split("/").at(-1)
+
+    const startDateTime = new Date(document.querySelector("#reservationStartDateInput").value + "T" + document.querySelector("#reservationStartTimeInput").value);
+    const endDateTime = new Date(document.querySelector("#reservationStartDateInput").value + "T" + document.querySelector("#reservationEndTimeInput").value);
+    const toSend = {
+        courtId: document.querySelector("#court_update_input").textContent,
+        startTime : startDateTime.toISOString(),
+        endTime : endDateTime.toISOString()
+    }
+    console.debug(toSend);
+
+    sendRequest(`/reservations/${resaId}`, "PUT", toSend, true)
+    .then((res) => {
+        loadReservation(resaId);
+    });
+
+}
+
+function handleDeleteReservation() {
+    console.debug("Deletion called");
+    const resaId = window.location.href.split("/").at(-1)
+    sendRequest(`/reservations/${resaId}`, "DELETE", null, true)
+    .then((res) => {
+        loadReservationList();
+    });
 }
 
 /**
@@ -288,7 +332,7 @@ function loadReservation(resaId) {
             if (response.ok && response.headers.get("Content-Type").includes("application/json")) {
                 response.json().then((reservation) => {
 //                    console.log("In loadReservation:", reservation);
-                    templateReservation(reservation);
+                    templateReservation(getReservationAsOwner(reservation));
                 });
             } else {
                 throw new Error("Bad response code (" + response.status + ").");

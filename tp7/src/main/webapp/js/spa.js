@@ -116,7 +116,7 @@ function getFormattedDate(timeStamp) {
 
 /**
  * Renvoie le format d'affichage attendu pour l'heure
- * @param timeStamp Le timestamp dont on veut l'heure
+ * @param timeStamp {Date} Le timestamp dont on veut l'heure
  * @returns {string} L'heure "simplement" formatée (heure et minutes)
  */
 function getFormattedTime(timeStamp) {
@@ -142,7 +142,10 @@ function templateUser(user) {
  * @param reservation Les données reçues du serveur représentant l'utilisateur à templater
  */
 function templateReservation(reservation) {
-    return template(reservation, 'reservationTemplate', 'reservation');
+    if (reservation.ownerId == localUser.login)
+        return template(reservation, 'reservationTemplateOwner', 'reservation');
+    else
+        return template(reservation, 'reservationTemplate', 'reservation');
 }
 
 /**
