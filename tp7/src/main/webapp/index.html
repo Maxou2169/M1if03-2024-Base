@@ -149,6 +149,14 @@
                     <th>Heure</th>
                     <th>Organisateur</th>
                 </tr>
+                {{#ownedReservations}}
+                <tr>
+                    <td><a href="#{{resaId}}">{{courtId}}</a></td>
+                    <td>{{startDate}}</td>
+                    <td>{{startTime}}</td>
+                    <td><a href="#user/{{ownerId}}">{{ownerId}}</a></td>
+                </tr>
+                {{/ownedReservations}}
             </table>
             </div>
             <br>
@@ -161,6 +169,14 @@
                     <th>Heure</th>
                     <th>Organisateur</th>
                 </tr>
+                {{#registeredReservations}}
+                <tr>
+                    <td><a href="#{{resaId}}">{{courtId}}</a></td>
+                    <td>{{startDate}}</td>
+                    <td>{{startTime}}</td>
+                    <td><a href="#user/{{ownerId}}">{{ownerId}}</a></td>
+                </tr>
+                {{/registeredReservations}}
             </table>
             </div>
         </script>
