@@ -176,6 +176,11 @@ async function loadUser(login) {
     }
 }
 
+/**
+ * 
+ * @param {} user A user DTO, with user.login defined
+ * @returns {[string]} Une liste de liens vers les réservations possédées
+ */
 function getOwnedReservations(user) {
     return sendRequest("/users/" + user.login + "/ownedReservations", "GET")
         .then((response) => {
@@ -217,7 +222,14 @@ function getReservationDetails(reservationId) {
                 if (response.ok || response.status === 304) {
                     response.json().then((reservation) => {
                         const res = getReservationResume(reservation, reservationId);
-                        resolve(res);
+                        sendRequest(`/reservations/${reservationId}/complete`, "GET", null, true)
+                        .then(completionDtoRes => completionDtoRes.json())
+                        .then(completionDto => {
+                            resolve({
+                                ...res,
+                                ...completionDto
+                            })
+                        })
                     });
                 } else {
                     reject(new Error("Bad response code (" + response.status + ")."));

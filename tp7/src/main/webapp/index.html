@@ -135,6 +135,9 @@
                 <td>{{startDate}}</td>
                 <td>{{startTime}}</td>
                 <td><a href="#user/{{ownerId}}">{{ownerId}}</a></td>
+                {{#complete}}
+                    <td>✅</td>
+                {{/complete}}
             </tr>
         </script>
         <script id="reservationRowPartialRegistered" type="x-tmpl-mustache">
@@ -143,6 +146,9 @@
                 <td>{{startDate}}</td>
                 <td>{{startTime}}</td>
                 <td><a href="#user/{{ownerId}}">{{ownerId}}</a></td>
+                {{#complete}}
+                    <td>✅</td>
+                {{/complete}}
             </tr>
         </script>
         <script id="userDetailsPartial" type="x-tmpl-mustache">
@@ -172,6 +178,7 @@
                         <th>Date</th>
                         <th>Heure</th>
                         <th>Organisateur</th>
+                        <th>Complète?</th>
                     </tr>
                     {{#ownedReservations}}
                         {{> reservationRowPartialOwned}}
@@ -187,6 +194,7 @@
                         <th>Date</th>
                         <th>Heure</th>
                         <th>Organisateur</th>
+                        <th>Complète?</th>
                     </tr>
                     {{#registeredReservations}}
                         {{> reservationRowPartialRegistered}}
@@ -313,6 +321,7 @@
         <script id="reservationTemplateOwner" type="x-tmpl-mustache">
             <!-- (pour une réservation dont l'utilisateur est propriétaire) -->
             <h2>Détails de la réservation</h2>
+            <button class="btn btn-secondary" onclick="handleSubscribeUnsub()">{{subscribeUnsubscribe}}</button>
             <table>
                 <tr>
                     <td class="align-top"><em>Court</em></td>

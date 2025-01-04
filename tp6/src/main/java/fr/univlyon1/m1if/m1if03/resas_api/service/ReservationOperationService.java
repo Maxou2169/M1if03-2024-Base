@@ -1,6 +1,7 @@
 package fr.univlyon1.m1if.m1if03.resas_api.service;
 
 import fr.univlyon1.m1if.m1if03.resas_api.dto.CommentRequestDto;
+import fr.univlyon1.m1if.m1if03.resas_api.dto.ReservationCompleteDto;
 import fr.univlyon1.m1if.m1if03.resas_api.model.Comment;
 import fr.univlyon1.m1if.m1if03.resas_api.model.Reservation;
 import fr.univlyon1.m1if.m1if03.resas_api.dao.ReservationDao;
@@ -81,5 +82,11 @@ public class ReservationOperationService {
         String userId = connectionManager.getUser(request);
         Comment comment = new Comment(userId, commentDto.content());
         reservation.addComment(comment);
+    }
+
+    public ReservationCompleteDto reservationComplete(int reservationId) throws
+            InvalidNameException, NameNotFoundException, DeletedReservationException {
+        Reservation reservation = reservationDao.findOne(reservationId);
+        return new ReservationCompleteDto(reservation.isCompleted());
     }
 }
