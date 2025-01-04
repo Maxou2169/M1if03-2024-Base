@@ -129,8 +129,16 @@
         </div>
         </section>
 
-        <script id="reservationRowPartial" type="x-tmpl-mustache">
-            <tr>
+        <script id="reservationRowPartialOwned" type="x-tmpl-mustache">
+            <tr class="owned">
+                <td><a href="#reservation/{{resaId}}">{{courtId}}</a></td>
+                <td>{{startDate}}</td>
+                <td>{{startTime}}</td>
+                <td><a href="#user/{{ownerId}}">{{ownerId}}</a></td>
+            </tr>
+        </script>
+        <script id="reservationRowPartialRegistered" type="x-tmpl-mustache">
+            <tr class="registered">
                 <td><a href="#reservation/{{resaId}}">{{courtId}}</a></td>
                 <td>{{startDate}}</td>
                 <td>{{startTime}}</td>
@@ -166,7 +174,7 @@
                         <th>Organisateur</th>
                     </tr>
                     {{#ownedReservations}}
-                        {{> reservationRowPartial}}
+                        {{> reservationRowPartialOwned}}
                     {{/ownedReservations}}
                 </table>
             </div>
@@ -181,7 +189,7 @@
                         <th>Organisateur</th>
                     </tr>
                     {{#registeredReservations}}
-                        {{> reservationRowPartial}}
+                        {{> reservationRowPartialRegistered}}
                     {{/registeredReservations}}
                 </table>
             </div>

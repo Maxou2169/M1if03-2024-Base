@@ -136,7 +136,8 @@ function templateHeader(user) {
  */
 function templateUser(user) {
     const partials = {
-        reservationRowPartial: document.getElementById('reservationRowPartial').innerHTML,
+        reservationRowPartialOwned: document.getElementById('reservationRowPartialOwned').innerHTML,
+        reservationRowPartialRegistered: document.getElementById('reservationRowPartialRegistered').innerHTML,
         userDetailsPartial: document.getElementById('userDetailsPartial').innerHTML
     };
     return template(user, 'userTemplate', 'user', partials);
