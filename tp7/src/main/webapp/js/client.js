@@ -51,7 +51,13 @@ function getReservationResume(reservationResponse, resaId) {
  * @param resaId L'ID de la réservation (qui n'est pas dans le JSON de la réponse)
  * @returns {{resaId: *, courtId: *, ownerId, startDate: *, startTime}} Le résumé de la réservation
  */
-function getReservationAsOwner(reservationResponse, resaId) {
+function getReservationAsOwner(reservationResponse) {
+    // Process if it's a subscribe or an unsubscribe
+    const subscribeUnsubscribe = 
+        reservationResponse.players.map(linkDto => linkDto.link).includes(localUser.login) ?
+        "Se désinscrire" :
+        "S'inscrire";
+        
     return {
         ...reservationResponse,
         //resaId: resaId.replace("reservations/", "reservation/"),
@@ -59,7 +65,8 @@ function getReservationAsOwner(reservationResponse, resaId) {
         ownerId: reservationResponse.ownerId,
         startDate: reservationResponse.startTime.split("T")[0],
         startTime: getFormattedTime(new Date(reservationResponse.startTime)),
-        endTime: getFormattedTime(new Date(new Date(reservationResponse.endTime) - new Date(reservationResponse.startTime)))
+        endTime: getFormattedTime(new Date(new Date(reservationResponse.endTime) - new Date(reservationResponse.startTime))),
+        subscribeUnsubscribe
     };
 }
 //#endregion Modèle
@@ -308,6 +315,29 @@ function handleUpdateReservation() {
     .then((res) => {
         loadReservation(resaId);
     });
+
+}
+
+function handleSubscribeUnsub() {
+    const resaId = window.location.href.split("/").at(-1)
+
+    sendRequest(`/reservations/${resaId}`, "GET", null, true) 
+    .then((res) => {
+        res.json().then((resaDto) => {
+
+            const alreadySubscribed = 
+                resaDto.players.map(linkDto => linkDto.link).includes(localUser.login);
+            const subscribeUnsubscribe = alreadySubscribed ? "unregister" :
+                "register";
+            const method = alreadySubscribed ? "DELETE" : "POST";
+            sendRequest(`/reservations/${resaId}/${subscribeUnsubscribe}`, method, {}, true)
+            .then((__) => {
+                loadReservation(resaId);
+            });
+        })
+
+    })
+
 
 }
 
