@@ -12,6 +12,7 @@
     <script type="application/javascript" src="js/client.js"></script>
     <script type="application/javascript" src="js/spa.js"></script>
     <script type="module" src="https://unpkg.com/mustache@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/handlebars@latest/dist/handlebars.js"></script>
 </head>
 <body>
 <header>
@@ -234,14 +235,15 @@
                     <th>Heure</th>
                     <th>Organisateur</th>
                 </tr>
-            {{#resumes}}
-                <tr>
-                    <td><a href="#{{resaId}}">{{courtId}}</a></td>
-                    <td>{{startDate}}</td>
-                    <td>{{startTime}}</td>
-                    <td><a href="#user/{{ownerId}}">{{ownerId}}</a></td>
-                </tr>
+                {{#resumes}}
+            <tr class="{{#isOwned}}owned{{/isOwned}}{{^isOwned}}{{#isRegistered}}registered{{/isRegistered}}{{/isOwned}}">
+                <td><a href="#{{resaId}}">{{courtId}}</a></td>
+                <td>{{startDate}}</td>
+                <td>{{startTime}}</td>
+                <td><a href="#user/{{ownerId}}">{{ownerId}}</a></td>
+            </tr>
             {{/resumes}}
+                      
             </table>
         </script>
         <!--
@@ -303,7 +305,6 @@
         <script id="reservationTemplateOwner" type="x-tmpl-mustache">
             <!-- (pour une réservation dont l'utilisateur est propriétaire) -->
             <h2>Détails de la réservation</h2>
-            <button class="btn btn-secondary" onclick="handleSubscribeUnsub()" id="subscribe_unsubscribe_resa_btn">{{subscribeUnsubscribe}}</button>
             <table>
                 <tr>
                     <td class="align-top"><em>Court</em></td>
@@ -352,7 +353,7 @@
         <!-- Version sans ownership sur la réservation -->
         <script id="reservationTemplate" type="x-tmpl-mustache">
             <h2>Détails de la réservation</h2>
-            <button class="btn btn-secondary" onclick="handleSubscribeUnsub()" id="subscribe_unsubscribe_resa_btn">{{subscribeUnsubscribe}}</button>
+            <button class="btn btn-secondary" onclick="handleSubscribeUnsub()">{{subscribeUnsubscribe}}</button>
             <table>
                 <tr>
                     <td class="align-top"><em>Court</em></td>

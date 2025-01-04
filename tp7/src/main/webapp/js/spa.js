@@ -162,6 +162,7 @@ function templateReservation(reservation) {
  * @param reservations Les données reçues du serveur représentant l'utilisateur à templater
  */
 function templateReservations(reservations) {
+    console.log(reservations);
     return template(reservations, 'reservationListTemplate', 'reservationList');
 }
 

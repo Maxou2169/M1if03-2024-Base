@@ -35,15 +35,15 @@ function getReservationRequestDto() {
  * @returns {{resaId: *, courtId: *, ownerId, startDate: *, startTime}} Le résumé de la réservation
  */
 function getReservationResume(reservationResponse, resaId) {
-
+    const playerNames = reservationResponse.players.map(player => player.link);
     const result = {
         resaId: resaId.replace("reservations/", "reservation/"),
         courtId: reservationResponse.courtId,
         ownerId: reservationResponse.ownerId,
+        players: playerNames,
         startDate: getFormattedDate(new Date(reservationResponse.startTime)),
         startTime: getFormattedTime(new Date(reservationResponse.startTime))
     };
-
     return result;
 }
 
@@ -260,8 +260,12 @@ function loadReservationList() {
                             });
                     }))
                         .then((reservationResumes) => {
-//                            console.log("In loadReservationList:", reservationResumes);
-                            templateReservations({resumes: reservationResumes});
+                            const resumes = reservationResumes.map(reservation => ({
+                                    ...reservation,
+                                    isOwned: reservation.ownerId === localUser.login,
+                                    isRegistered: reservation.players.includes(localUser.login)
+                            }));
+                            templateReservations({resumes: resumes});
                         });
                 });
             } else {
@@ -486,5 +490,5 @@ function sendRequest(path, method, body = null, auth = true) {
 /**
  * Mise à jour de la page d'accueil
  */
-setInterval(loadUserCount, 5000);
+setInterval(loadUserCount, 1000);
 //#endregion Requêtes asynchrones
