@@ -128,10 +128,16 @@
         </div>
         </section>
 
-        <script id="userTemplate" type="x-tmpl-mustache">
-            <h2>Utilisateur {{ login }}</h2>
-
-            <div class ="row">
+        <script id="reservationRowPartial" type="x-tmpl-mustache">
+            <tr>
+                <td><a href="#reservation/{{resaId}}">{{courtId}}</a></td>
+                <td>{{startDate}}</td>
+                <td>{{startTime}}</td>
+                <td><a href="#user/{{ownerId}}">{{ownerId}}</a></td>
+            </tr>
+        </script>
+        <script id="userDetailsPartial" type="x-tmpl-mustache">
+            <div class="row">
                 <div class="col-sm-8">
                     Nom :
                     <span id="nom_update_input" contenteditable="true">{{name}}</span>
@@ -140,47 +146,45 @@
                     <button type="button" class="btn btn-secondary" id="user_update_button">Modifier</button>
                 </div>
             </div>
+        </script>
+        
+        
+        <script id="userTemplate" type="x-tmpl-mustache">
+            <h2>Utilisateur {{ login }}</h2>
+        
+            {{> userDetailsPartial}}
+        
             <br>
             <div>
                 <strong>Organisateur des réservations :</strong>
-            <table>
-                <tr>
-                    <th>Court</th>
-                    <th>Date</th>
-                    <th>Heure</th>
-                    <th>Organisateur</th>
-                </tr>
-                {{#ownedReservations}}
-                <tr>
-                    <td><a href="#reservation/{{resaId}}">{{courtId}}</a></td>
-                    <td>{{startDate}}</td>
-                    <td>{{startTime}}</td>
-                    <td><a href="#user/{{ownerId}}">{{ownerId}}</a></td>
-                </tr>
-                {{/ownedReservations}}
-            </table>
+                <table>
+                    <tr>
+                        <th>Court</th>
+                        <th>Date</th>
+                        <th>Heure</th>
+                        <th>Organisateur</th>
+                    </tr>
+                    {{#ownedReservations}}
+                        {{> reservationRowPartial}}
+                    {{/ownedReservations}}
+                </table>
             </div>
             <br>
             <div>
                 <strong>Inscrit aux réservations :</strong>
-            <table>
-                <tr>
-                    <th>Court</th>
-                    <th>Date</th>
-                    <th>Heure</th>
-                    <th>Organisateur</th>
-                </tr>
-                {{#registeredReservations}}
-                <tr>
-                    <td><a href="#reservation/{{resaId}}">{{courtId}}</a></td>
-                    <td>{{startDate}}</td>
-                    <td>{{startTime}}</td>
-                    <td><a href="#user/{{ownerId}}">{{ownerId}}</a></td>
-                </tr>
-                {{/registeredReservations}}
-            </table>
+                <table>
+                    <tr>
+                        <th>Court</th>
+                        <th>Date</th>
+                        <th>Heure</th>
+                        <th>Organisateur</th>
+                    </tr>
+                    {{#registeredReservations}}
+                        {{> reservationRowPartial}}
+                    {{/registeredReservations}}
+                </table>
             </div>
-        </script>
+        </script>        
         <!--
             TODO afficher les résumés des réservations de chacune des 2 listes, avec la classe CSS et les liens.
         -->

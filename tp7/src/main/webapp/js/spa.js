@@ -134,8 +134,13 @@ function templateHeader(user) {
  * @param user Les données reçues du serveur représentant l'utilisateur à templater
  */
 function templateUser(user) {
-    return template(user, 'userTemplate', 'user');
+    const partials = {
+        reservationRowPartial: document.getElementById('reservationRowPartial').innerHTML,
+        userDetailsPartial: document.getElementById('userDetailsPartial').innerHTML
+    };
+    return template(user, 'userTemplate', 'user', partials);
 }
+
 
 /**
  * Exemple d'utilisation de la fonction de templating pour un utilisateur.
@@ -162,8 +167,8 @@ function templateReservations(reservations) {
  * @param templateId l'ID de l'élément contenant le template
  * @param targetId l'ID de la vue (élément où placer le résultat)
  */
-function template(data, templateId, targetId) {
+function template(data, templateId, targetId, partials = {}) {
     const template = document.getElementById(templateId).innerHTML;
-    document.getElementById(targetId).innerHTML = Mustache.render(template, data);
+    document.getElementById(targetId).innerHTML = Mustache.render(template, data, partials);
 }
 //#endregion Templating
