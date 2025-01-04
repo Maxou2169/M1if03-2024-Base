@@ -16,12 +16,14 @@ function getReservationRequestDto() {
     let start = new Date(document.getElementById("startDate").value);
     start.setHours(Number(document.getElementById("startTime").value.split(":")[0]));
     start.setMinutes(Number(document.getElementById("startTime").value.split(":")[1]));
-    const end = new Date(start.setMilliseconds(start.getMilliseconds() + Number(document.getElementById("duration").value) * 60000));
+    startIos = start.toISOString();
+    let end = new Date(startIos);
+    end.setMinutes(start.getMinutes() + Number(document.getElementById("duration").value));
 
     return {
         courtId: document.getElementById("courtId").value,
         creatorId: localUser.login,
-        startTime: start.toISOString(),
+        startTime: startIos,
         endTime: end.toISOString()
     };
 }
@@ -68,7 +70,7 @@ function getReservationAsOwner(reservationResponse) {
         ownerId: reservationResponse.ownerId,
         startDate: reservationResponse.startTime.split("T")[0],
         startTime: getFormattedTime(new Date(reservationResponse.startTime)),
-        endTime: getFormattedTime(new Date(new Date(reservationResponse.endTime) - new Date(reservationResponse.startTime))),
+        endTime: getFormattedTime((new Date(reservationResponse.endTime))),
         subscribeUnsubscribe
     };
 }
@@ -97,33 +99,12 @@ function loadUserCount() {
     });
 
     if (!localUser)
-        return; // In case the user is not logged in for the moment
+        return;
     else {
         document.getElementById("userName").innerText = localUser.name;
         document.getElementById("ownedReservations").innerText = localUser.ownedReservations.length;
         document.getElementById("registeredReservations").innerText = localUser.registeredReservations.length;
     }
-
-    /*sendRequest(`/users/${localUser.login}`, "GET", null, true)
-        .then((response) => {
-            if(response.ok && response.headers.get("Content-Type").includes("application/json")) {
-                return response.json();
-            } else {
-                throw new Error("Response is error (" + response.status + ") or does not contain JSON (" + response.headers.get("Content-Type") + ").");
-            }
-        }).then((json) => {
-        if(Array.isArray(json.ownedReservations)) {
-            console.log("In loadUserCount:", json.ownedReservations);
-            document.getElementById("userName").innerText = localUser.name;
-            document.getElementById("ownedReservations").innerText = json.ownedReservations.length;
-            document.getElementById("registeredReservations").innerText = json.registeredReservations.length;
-
-        } else {
-            throw new Error(json.users + " is not an array.");
-        }
-    }).catch((err) => {
-        console.error("In loadUserCount: " + err);
-    });*/
 }
 
 /**
@@ -136,6 +117,10 @@ async function loadUser(login) {
             .then((response) => {
                 if (response.ok && response.headers.get("Content-Type").includes("application/json")) {
                     response.json().then(async (user) => {
+                        if(user.login === localUser.login) {
+                            user.ownedReservations = await getOwnedReservations(user);
+                            user.registeredReservations = await getRegisteredReservations(user);
+                        }
                         newOwnedReservations = [];
                         if(user.ownedReservations!= null) {
                             for (const resa of user.ownedReservations) {
@@ -372,7 +357,6 @@ function loadReservation(resaId) {
         .then((response) => {
             if (response.ok && response.headers.get("Content-Type").includes("application/json")) {
                 response.json().then((reservation) => {
-//                    console.log("In loadReservation:", reservation);
                     templateReservation(getReservationAsOwner(reservation));
                 });
             } else {
@@ -391,7 +375,6 @@ function loadReservation(resaId) {
 function createReservation() {
     // Récupération des données correctement formatées
     const body = getReservationRequestDto();
-//    console.log("In createReservation:", body);
 
     // Envoi de la requête
     sendRequest("/reservations", "POST", body)

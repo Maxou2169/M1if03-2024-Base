@@ -18,6 +18,7 @@ window.addEventListener('hashchange', () => {
     switch (newView) {
         case "#user":
             loadUser(location.hash.split("/")[1]);
+            console.log("loadUser");
             break;
         case "#reservation":
             loadReservation(location.hash.split("/")[1]);
