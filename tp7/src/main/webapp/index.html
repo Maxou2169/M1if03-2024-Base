@@ -303,6 +303,7 @@
         <script id="reservationTemplateOwner" type="x-tmpl-mustache">
             <!-- (pour une réservation dont l'utilisateur est propriétaire) -->
             <h2>Détails de la réservation</h2>
+            <button class="btn btn-secondary" onclick="handleSubscribeUnsub()" id="subscribe_unsubscribe_resa_btn">{{subscribeUnsubscribe}}</button>
             <table>
                 <tr>
                     <td class="align-top"><em>Court</em></td>
@@ -351,7 +352,7 @@
         <!-- Version sans ownership sur la réservation -->
         <script id="reservationTemplate" type="x-tmpl-mustache">
             <h2>Détails de la réservation</h2>
-            <button class="btn btn-secondary" onclick="handleSubscribeUnsub()">{{subscribeUnsubscribe}}</button>
+            <button class="btn btn-secondary" onclick="handleSubscribeUnsub()" id="subscribe_unsubscribe_resa_btn">{{subscribeUnsubscribe}}</button>
             <table>
                 <tr>
                     <td class="align-top"><em>Court</em></td>

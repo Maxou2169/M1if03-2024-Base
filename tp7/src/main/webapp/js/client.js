@@ -52,12 +52,15 @@ function getReservationResume(reservationResponse, resaId) {
  * @returns {{resaId: *, courtId: *, ownerId, startDate: *, startTime}} Le résumé de la réservation
  */
 function getReservationAsOwner(reservationResponse) {
+    if (!reservationResponse.players)
+        reservationResponse.players = [];
+
     // Process if it's a subscribe or an unsubscribe
     const subscribeUnsubscribe = 
         reservationResponse.players.map(linkDto => linkDto.link).includes(localUser.login) ?
         "Se désinscrire" :
         "S'inscrire";
-        
+    
     return {
         ...reservationResponse,
         //resaId: resaId.replace("reservations/", "reservation/"),
@@ -323,10 +326,16 @@ function handleUpdateReservation() {
 function handleSubscribeUnsub() {
     const resaId = window.location.href.split("/").at(-1)
 
+    // Disable the button after one click
+    document.querySelectorAll("subscribe_unsubscribe_resa_btn").forEach(node => {
+        node.disabled = true;
+    });
+
     sendRequest(`/reservations/${resaId}`, "GET", null, true) 
     .then((res) => {
         res.json().then((resaDto) => {
-
+            if (!resaDto.players)
+                resaDto.players = [];
             const alreadySubscribed = 
                 resaDto.players.map(linkDto => linkDto.link).includes(localUser.login);
             const subscribeUnsubscribe = alreadySubscribed ? "unregister" :
@@ -334,6 +343,9 @@ function handleSubscribeUnsub() {
             const method = alreadySubscribed ? "DELETE" : "POST";
             sendRequest(`/reservations/${resaId}/${subscribeUnsubscribe}`, method, {}, true)
             .then((__) => {
+                document.querySelectorAll("subscribe_unsubscribe_resa_btn").forEach(node => {
+                    node.disabled = false;
+                });
                 loadReservation(resaId);
             });
         })
@@ -344,11 +356,10 @@ function handleSubscribeUnsub() {
 }
 
 function handleDeleteReservation() {
-    console.debug("Deletion called");
     const resaId = window.location.href.split("/").at(-1)
     sendRequest(`/reservations/${resaId}`, "DELETE", null, true)
     .then((res) => {
-        loadReservationList();
+        location.hash = "#reservationList";
     });
 }
 
