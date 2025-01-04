@@ -252,27 +252,6 @@ function extractIdFromLink(link) {
  * Charge la liste de réservations et template la vue "reservationList" avec cette liste.
  */
 function loadReservationList() {
-    function getReservationLink() {
-        fetch('http://localhost:8080/reservations/0', {
-            method: 'GET',
-          })
-            .then(response => {
-              if (response.ok) {
-                console.log('Réponse reçue !');
-                return response.json();
-              } else if (response.status === 410) {
-                throw new Error('La ressource a été supprimée (410 Gone)');
-              } else {
-                throw new Error(`Erreur: ${response.status}`);
-              }
-            })
-            .catch(error => {
-              console.error('Erreur lors de la requête :', error);
-            });
-          
-    }
-    getReservationLink();
-
     sendRequest("/reservations", "GET")
         .then((response) => {
             if (response.ok && response.headers.get("Content-Type").includes("application/json")) {
