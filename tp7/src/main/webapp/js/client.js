@@ -126,7 +126,6 @@ async function loadUser(login) {
             .then((response) => {
                 if (response.ok && response.headers.get("Content-Type").includes("application/json")) {
                     response.json().then(async (user) => {
-                        user.ownedReservations = await getOwnedReservations(user);
                         newOwnedReservations = [];
                         if(user.ownedReservations!= null) {
                             for (const resa of user.ownedReservations) {
@@ -137,7 +136,6 @@ async function loadUser(login) {
                             user.ownedReservations = newOwnedReservations;
                         }
                         
-                        user.registeredReservations = await getRegisteredReservations(user);
                         newRegisteredReservations = [];
                         if(user.registeredReservations!= null) {
                             for (const resa of user.registeredReservations) {
