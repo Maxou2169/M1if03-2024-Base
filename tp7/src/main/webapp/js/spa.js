@@ -147,10 +147,13 @@ function templateUser(user) {
  * @param reservation Les données reçues du serveur représentant l'utilisateur à templater
  */
 function templateReservation(reservation) {
+    const partials = {
+        playerDropdownPartial: document.getElementById('playerDropdownPartial').innerHTML,
+    };
     if (reservation.ownerId == localUser.login)
-        return template(reservation, 'reservationTemplateOwner', 'reservation');
+        return template(reservation, 'reservationTemplateOwner', 'reservation', partials);
     else
-        return template(reservation, 'reservationTemplate', 'reservation');
+        return template(reservation, 'reservationTemplate', 'reservation', partials);
 }
 
 /**

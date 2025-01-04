@@ -285,6 +285,24 @@
 
         <section id='reservation' class='inactive'>
         </section>
+
+        <script id="playerDropdownPartial" type="x-tmpl-mustache">
+            <td class="align-top"><em>Joueurs</em></td>
+            <td>
+                <ul>
+                    {{#players}}
+                        <li>
+                            <a href="#user/{{link}}">{{link}}</a>&nbsp;&nbsp;
+                            <button type="button" class="btn btn-secondary" id="toggleRegistrationButton">
+                                Me désinscrire
+                            </button>
+                        </li>
+                    {{/players}}
+                </ul>
+            </td>
+        </script>
+
+        
         <script id="reservationTemplateOwner" type="x-tmpl-mustache">
             <!-- (pour une réservation dont l'utilisateur est propriétaire) -->
             <h2>Détails de la réservation</h2>
@@ -310,15 +328,8 @@
                     <td><a href="#user/{{ownerId}}">{{ownerId}}</a><br>&nbsp;</td>
                 </tr>
                 <tr>
-                    <td class="align-top"><em>Joueurs</em></td>
-                    <td>
-                        <ul>
-                            {{#players}}
-                                <li><a href="#user/{{link}}">{{link}}</a>&nbsp;&nbsp;<button type="button" class="btn btn-secondary" id="toggleRegistrationButton">Me désinscrire</button></li>
-                            {{/players}}
-                        </ul>
-                    </td>
-                </tr>
+                    {{> playerDropdownPartial }}
+                </tr>                              
                 <tr>
                     <td class="align-top"><em>Commentaires</em></td>
                     <td>
@@ -364,15 +375,8 @@
                     <td><a href="#user/{{ownerId}}">{{ownerId}}</a><br>&nbsp;</td>
                 </tr>
                 <tr>
-                    <td class="align-top"><em>Joueurs</em></td>
-                    <td>
-                        <ul>
-                            {{#players}}
-                                <li><a href="#user/{{link}}">{{link}}</a>&nbsp;&nbsp;<button type="button" class="btn btn-secondary" id="toggleRegistrationButton">Me désinscrire</button></li>
-                            {{/players}}
-                        </ul>
-                    </td>
-                </tr>
+                    {{> playerDropdownPartial }}
+                </tr>                
                 <tr>
                     <td class="align-top"><em>Commentaires</em></td>
                     <td>
