@@ -252,10 +252,33 @@ function extractIdFromLink(link) {
  * Charge la liste de réservations et template la vue "reservationList" avec cette liste.
  */
 function loadReservationList() {
+    function getReservationLink() {
+        fetch('http://localhost:8080/reservations/0', {
+            method: 'GET',
+          })
+            .then(response => {
+              if (response.ok) {
+                console.log('Réponse reçue !');
+                return response.json();
+              } else if (response.status === 410) {
+                throw new Error('La ressource a été supprimée (410 Gone)');
+              } else {
+                throw new Error(`Erreur: ${response.status}`);
+              }
+            })
+            .catch(error => {
+              console.error('Erreur lors de la requête :', error);
+            });
+          
+    }
+    getReservationLink();
+
     sendRequest("/reservations", "GET")
         .then((response) => {
             if (response.ok && response.headers.get("Content-Type").includes("application/json")) {
                 response.json().then((responseBody) => {
+                    if (!responseBody.reservations)
+                        responseBody.reservations = []
                     Promise.all(responseBody.reservations.map((reservationLink) => {
                         return sendRequest("/" + reservationLink.link, "GET")
                             .then((response) => {
@@ -386,6 +409,7 @@ function createReservation() {
             if(response.status === 201 && response.headers.get("Location").includes("reservations/")) {
                 const resaId = response.headers.get("Location").split("reservations/")[1];
                 displayRequestResult("Réservation créée", "alert-success");
+                token = response.headers.get("Authorization").substring(7);
                 location.hash = "#reservation/" + resaId;
             } else {
                 throw new Error("Bad response code (" + response.status + ") or missing header.");
