@@ -1,9 +1,32 @@
-stages:          # List of stages for jobs, and their order of execution
+stages:
   - deploy
 
-deploy:
+api:
+  image: maven:3-eclipse-temurin-21-alpine
+  stage: deploy
+  only:
+    - main
+  before_script:
+    - chmod +x ci/setup-mvn-proxy.sh
+    - ./cicd/setup-mvn-proxy.sh
+    - apk add openssh-client
+    - eval $(ssh-agent -s)
+    - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
+    - mkdir -p ~/.ssh
+    - chmod 700 ~/.ssh
+    - ssh-keyscan $SERVER_IP >> ~/.ssh/known_hosts
+    - chmod 644 ~/.ssh/known_hosts
+
+  script:
+    - cd ./tp6
+    - mvn clean package
+    - scp -o StrictHostKeyChecking=no target/resas-api.war $SERVER_USER@$SERVER_IP:$SERVER_PATH_BACKEND
+
+frontend:
   image: alpine:latest
   stage: deploy
+  only:
+    - main
   before_script:
     - apk update && apk add openssh-client
     - eval $(ssh-agent -s)
@@ -16,5 +39,5 @@ deploy:
       cd $SERVER_PATH;
       rm -rf .
       "
-    - scp -o StrictHostKeyChecking=no -r tp7/src/main/webapp $SERVER_USER@$SERVER_IP:$SERVER_PATH
+    - scp -o StrictHostKeyChecking=no -r tp7/src/main/webapp $SERVER_USER@$SERVER_IP:$SERVER_PATH_FRONTEND
 
