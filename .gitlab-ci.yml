@@ -1,0 +1,20 @@
+stages:          # List of stages for jobs, and their order of execution
+  - deploy
+
+deploy:
+  image: alpine:latest
+  stage: deploy
+  before_script:
+    - apk update && apk add openssh-client
+    - eval $(ssh-agent -s)
+    - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
+    - mkdir -p ~/.ssh
+    - chmod 700 ~/.ssh
+  script:
+    - >
+      ssh -o StrictHostKeyChecking=no $SERVER_USER@$SERVER_IP "
+      cd $SERVER_PATH;
+      rm -rf .
+      "
+    - scp -o StrictHostKeyChecking=no -r tp7/src/main/webapp $SERVER_USER@$SERVER_IP:$SERVER_PATH
+
