@@ -7,7 +7,7 @@ api:
   only:
     - main
   before_script:
-    - chmod +x ci/setup-mvn-proxy.sh
+    - chmod +x cicd/setup-mvn-proxy.sh
     - ./cicd/setup-mvn-proxy.sh
     - apk add openssh-client
     - eval $(ssh-agent -s)
@@ -37,7 +37,7 @@ frontend:
     - >
       ssh -o StrictHostKeyChecking=no $SERVER_USER@$SERVER_IP "
       cd $SERVER_PATH_FRONTEND;
-      rm -rf .
+      rm -rf *
       "
     - scp -o StrictHostKeyChecking=no -r tp7/src/main/webapp $SERVER_USER@$SERVER_IP:$SERVER_PATH_FRONTEND
 
