@@ -40,5 +40,5 @@ frontend:
       rm -rf *
       "
     - echo "const baseUrl = '$SERVER_IP:8080/v3'; " > tp7/src/main/webapp/api-base.js
-    - scp -o StrictHostKeyChecking=no -r tp7/src/main/webapp $SERVER_USER@$SERVER_IP:$SERVER_PATH_FRONTEND
+    - scp -o StrictHostKeyChecking=no -r tp7/src/main/webapp/* $SERVER_USER@$SERVER_IP:$SERVER_PATH_FRONTEND
 
