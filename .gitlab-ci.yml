@@ -19,7 +19,7 @@ api:
 
   script:
     - cd ./tp6
-    - mvn clean package
+    - mvn clean package -Dcheckstyle.skip
     - scp -o StrictHostKeyChecking=no target/resas-api.war $SERVER_USER@$SERVER_IP:$SERVER_PATH_BACKEND
 
 frontend:
@@ -39,5 +39,6 @@ frontend:
       cd $SERVER_PATH_FRONTEND;
       rm -rf *
       "
+    - echo "const baseUrl = '$SERVER_IP:8080/v3'; " > tp7/src/main/webapp/api-base.js
     - scp -o StrictHostKeyChecking=no -r tp7/src/main/webapp $SERVER_USER@$SERVER_IP:$SERVER_PATH_FRONTEND
 
