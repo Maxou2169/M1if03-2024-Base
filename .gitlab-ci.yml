@@ -36,7 +36,7 @@ frontend:
   script:
     - >
       ssh -o StrictHostKeyChecking=no $SERVER_USER@$SERVER_IP "
-      cd $SERVER_PATH;
+      cd $SERVER_PATH_FRONTEND;
       rm -rf .
       "
     - scp -o StrictHostKeyChecking=no -r tp7/src/main/webapp $SERVER_USER@$SERVER_IP:$SERVER_PATH_FRONTEND
