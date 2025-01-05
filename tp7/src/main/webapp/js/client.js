@@ -16,12 +16,14 @@ function getReservationRequestDto() {
     let start = new Date(document.getElementById("startDate").value);
     start.setHours(Number(document.getElementById("startTime").value.split(":")[0]));
     start.setMinutes(Number(document.getElementById("startTime").value.split(":")[1]));
-    const end = new Date(start.setMilliseconds(start.getMilliseconds() + Number(document.getElementById("duration").value) * 60000));
+    startIos = start.toISOString();
+    let end = new Date(startIos);
+    end.setMinutes(start.getMinutes() + Number(document.getElementById("duration").value));
 
     return {
         courtId: document.getElementById("courtId").value,
         creatorId: localUser.login,
-        startTime: start.toISOString(),
+        startTime: startIos,
         endTime: end.toISOString()
     };
 }
@@ -33,12 +35,43 @@ function getReservationRequestDto() {
  * @returns {{resaId: *, courtId: *, ownerId, startDate: *, startTime}} Le résumé de la réservation
  */
 function getReservationResume(reservationResponse, resaId) {
-    return {
+    const playerNames = reservationResponse.players.map(player => player.link);
+    const result = {
         resaId: resaId.replace("reservations/", "reservation/"),
         courtId: reservationResponse.courtId,
         ownerId: reservationResponse.ownerId,
+        players: playerNames,
         startDate: getFormattedDate(new Date(reservationResponse.startTime)),
         startTime: getFormattedTime(new Date(reservationResponse.startTime))
+    };
+    return result;
+}
+
+/**
+ * Renvoie le résumé d'une réservation prêt à être templaté dans les vues de type liste
+ * @param reservationResponse Le résultat de la promesse "response.json()" après récupération d'une réservation
+ * @param resaId L'ID de la réservation (qui n'est pas dans le JSON de la réponse)
+ * @returns {{resaId: *, courtId: *, ownerId, startDate: *, startTime}} Le résumé de la réservation
+ */
+function getReservationAsOwner(reservationResponse) {
+    if (!reservationResponse.players)
+        reservationResponse.players = [];
+
+    // Process if it's a subscribe or an unsubscribe
+    const subscribeUnsubscribe = 
+        reservationResponse.players.map(linkDto => linkDto.link).includes(localUser.login) ?
+        "Se désinscrire" :
+        "S'inscrire";
+    
+    return {
+        ...reservationResponse,
+        //resaId: resaId.replace("reservations/", "reservation/"),
+        courtId: reservationResponse.courtId,
+        ownerId: reservationResponse.ownerId,
+        startDate: reservationResponse.startTime.split("T")[0],
+        startTime: getFormattedTime(new Date(reservationResponse.startTime)),
+        endTime: getFormattedTime((new Date(reservationResponse.endTime))),
+        subscribeUnsubscribe
     };
 }
 //#endregion Modèle
@@ -64,20 +97,50 @@ function loadUserCount() {
     }).catch((err) => {
         console.error("In loadUserCount: " + err);
     });
+
+    if (!localUser)
+        return;
+    else {
+        document.getElementById("userName").innerText = localUser.name;
+        document.getElementById("ownedReservations").innerText = localUser.ownedReservations.length;
+        document.getElementById("registeredReservations").innerText = localUser.registeredReservations.length;
+    }
 }
 
 /**
  * Charge un utilisateur et template la vue "user" avec cet utilisateur.
  * @param login Le login de l'utilisateur à afficher ou null/undefined pour afficher l'utilisateur logué
  */
-function loadUser(login) {
+async function loadUser(login) {
     if(login) {
         sendRequest("/users/" + login, "GET")
             .then((response) => {
                 if (response.ok && response.headers.get("Content-Type").includes("application/json")) {
-                    response.json().then((user) => {
-//                        console.log("In loadUser:", user);
-                        templateUser(user);
+                    response.json().then(async (user) => {
+                        if(user.login === localUser.login) {
+                            user.ownedReservations = await getOwnedReservations(user);
+                            user.registeredReservations = await getRegisteredReservations(user);
+                        }
+                        newOwnedReservations = [];
+                        if(user.ownedReservations!= null) {
+                            for (const resa of user.ownedReservations) {
+                                const resaId = extractIdFromLink(resa.link);
+                                const reservationDetails = await getReservationDetails(resaId);
+                                newOwnedReservations.push(reservationDetails, resaId);
+                            }
+                            user.ownedReservations = newOwnedReservations;
+                        }
+                        
+                        newRegisteredReservations = [];
+                        if(user.registeredReservations!= null) {
+                            for (const resa of user.registeredReservations) {
+                                const resaId = extractIdFromLink(resa.link);
+                                const reservationDetails = await getReservationDetails(resaId);
+                                newRegisteredReservations.push(reservationDetails, resaId);
+                            }
+                            user.registeredReservations = newRegisteredReservations;
+                        }
+                            templateUser(user);
                     });
                 } else {
                     throw new Error("Bad response code (" + response.status + ").");
@@ -88,8 +151,101 @@ function loadUser(login) {
                 console.error("In loadUser: " + err);
             });
     } else {
+        localUser.ownedReservations = await getOwnedReservations(localUser);
+        newOwnedReservations = [];
+        if(localUser.ownedReservations!= null) {
+            for (const resa of localUser.ownedReservations) {
+                const resaId = extractIdFromLink(resa.link);
+                const reservationDetails = await getReservationDetails(resaId);
+                newOwnedReservations.push(reservationDetails, resaId);
+            }
+            localUser.ownedReservations = newOwnedReservations;
+        }
+
+        localUser.registeredReservations = await getRegisteredReservations(localUser);
+        newRegisteredReservations = [];
+        if(localUser.registeredReservations!= null) {
+            for (const resa of localUser.registeredReservations) {
+                const resaId = extractIdFromLink(resa.link);
+                const reservationDetails = await getReservationDetails(resaId);
+                newRegisteredReservations.push(reservationDetails, resaId);
+            }
+            localUser.registeredReservations = newRegisteredReservations;
+        }
         templateUser(localUser);
     }
+}
+
+/**
+ * 
+ * @param {} user A user DTO, with user.login defined
+ * @returns {[string]} Une liste de liens vers les réservations possédées
+ */
+function getOwnedReservations(user) {
+    return sendRequest("/users/" + user.login + "/ownedReservations", "GET")
+        .then((response) => {
+            if (response.ok && response.headers.get("Content-Type").includes("application/json")) {
+                return response.json().then((data) => {
+                    return data.ownedReservations;
+                });
+            } else {
+                throw new Error("Bad response code (" + response.status + ").");
+            }
+        })
+        .catch((err) => {
+            console.error("Error in getOwnedReservations:", err);
+            throw err;
+        });
+}
+
+function getRegisteredReservations(user) {
+    return sendRequest("/users/" + user.login + "/registeredReservations", "GET")
+        .then((response) => {
+            if (response.ok && response.headers.get("Content-Type").includes("application/json")) {
+                return response.json().then((data) => {
+                    return data.registeredReservations;
+                });
+            } else {
+                throw new Error("Bad response code (" + response.status + ").");
+            }
+        })
+        .catch((err) => {
+            console.error("Error in getRegisteredReservations:", err);
+            throw err;
+        });
+}
+
+function getReservationDetails(reservationId) {
+    return new Promise((resolve, reject) => {
+        sendRequest("/reservations/" + reservationId, "GET")
+            .then((response) => {
+                if (response.ok || response.status === 304) {
+                    response.json().then((reservation) => {
+                        const res = getReservationResume(reservation, reservationId);
+                        sendRequest(`/reservations/${reservationId}/complete`, "GET", null, true)
+                        .then(completionDtoRes => completionDtoRes.json())
+                        .then(completionDto => {
+                            resolve({
+                                ...res,
+                                ...completionDto
+                            })
+                        })
+                    });
+                } else {
+                    reject(new Error("Bad response code (" + response.status + ")."));
+                }
+            })
+            .catch((err) => {
+                displayRequestResult("Erreur de récupération de la réservation " + reservationId, "alert-danger");
+                console.error("In loadReservation: " + err);
+                reject(err);
+            });
+    });
+}
+
+
+function extractIdFromLink(link) {
+    return link.split('/').pop();
 }
 
 /**
@@ -100,6 +256,8 @@ function loadReservationList() {
         .then((response) => {
             if (response.ok && response.headers.get("Content-Type").includes("application/json")) {
                 response.json().then((responseBody) => {
+                    if (!responseBody.reservations)
+                        responseBody.reservations = []
                     Promise.all(responseBody.reservations.map((reservationLink) => {
                         return sendRequest("/" + reservationLink.link, "GET")
                             .then((response) => {
@@ -114,8 +272,12 @@ function loadReservationList() {
                             });
                     }))
                         .then((reservationResumes) => {
-//                            console.log("In loadReservationList:", reservationResumes);
-                            templateReservations({resumes: reservationResumes});
+                            const resumes = reservationResumes.map(reservation => ({
+                                    ...reservation,
+                                    isOwned: reservation.ownerId === localUser.login,
+                                    isRegistered: reservation.players.includes(localUser.login)
+                            }));
+                            templateReservations({resumes: resumes});
                         });
                 });
             } else {
@@ -129,6 +291,80 @@ function loadReservationList() {
 }
 
 /**
+ * 
+ * @param {int} resaId The reservation id 
+ */
+function handleCommentPost() {
+    const resaId = window.location.href.split("/").at(-1)
+    const commentContentTextArea = document.querySelector("#commentTextArea");
+    const content = commentContentTextArea.value;
+
+    sendRequest(`/reservations/${resaId}/comment`, "POST", {content}, true)
+    .then((res) => {
+        loadReservation(resaId);
+    });
+}
+
+function handleUpdateReservation() {
+    const resaId = window.location.href.split("/").at(-1)
+
+    const startDateTime = new Date(document.querySelector("#reservationStartDateInput").value + "T" + document.querySelector("#reservationStartTimeInput").value);
+    const endDateTime = new Date(document.querySelector("#reservationStartDateInput").value + "T" + document.querySelector("#reservationEndTimeInput").value);
+    const toSend = {
+        courtId: document.querySelector("#court_update_input").textContent,
+        startTime : startDateTime.toISOString(),
+        endTime : endDateTime.toISOString()
+    }
+    console.debug(toSend);
+
+    sendRequest(`/reservations/${resaId}`, "PUT", toSend, true)
+    .then((res) => {
+        loadReservation(resaId);
+    });
+
+}
+
+function handleSubscribeUnsub() {
+    const resaId = window.location.href.split("/").at(-1)
+
+    // Disable the button after one click
+    document.querySelectorAll("subscribe_unsubscribe_resa_btn").forEach(node => {
+        node.disabled = true;
+    });
+
+    sendRequest(`/reservations/${resaId}`, "GET", null, true) 
+    .then((res) => {
+        res.json().then((resaDto) => {
+            if (!resaDto.players)
+                resaDto.players = [];
+            const alreadySubscribed = 
+                resaDto.players.map(linkDto => linkDto.link).includes(localUser.login);
+            const subscribeUnsubscribe = alreadySubscribed ? "unregister" :
+                "register";
+            const method = alreadySubscribed ? "DELETE" : "POST";
+            sendRequest(`/reservations/${resaId}/${subscribeUnsubscribe}`, method, {}, true)
+            .then((__) => {
+                document.querySelectorAll("subscribe_unsubscribe_resa_btn").forEach(node => {
+                    node.disabled = false;
+                });
+                loadReservation(resaId);
+            });
+        })
+
+    })
+
+
+}
+
+function handleDeleteReservation() {
+    const resaId = window.location.href.split("/").at(-1)
+    sendRequest(`/reservations/${resaId}`, "DELETE", null, true)
+    .then((res) => {
+        location.hash = "#reservationList";
+    });
+}
+
+/**
  * Charge une réservation et template la vue "reservation" avec cette réservation.
  * @param resaId L'ID de la réservation à templater
  */
@@ -137,8 +373,7 @@ function loadReservation(resaId) {
         .then((response) => {
             if (response.ok && response.headers.get("Content-Type").includes("application/json")) {
                 response.json().then((reservation) => {
-//                    console.log("In loadReservation:", reservation);
-                    templateReservation(reservation);
+                    templateReservation(getReservationAsOwner(reservation));
                 });
             } else {
                 throw new Error("Bad response code (" + response.status + ").");
@@ -156,7 +391,6 @@ function loadReservation(resaId) {
 function createReservation() {
     // Récupération des données correctement formatées
     const body = getReservationRequestDto();
-//    console.log("In createReservation:", body);
 
     // Envoi de la requête
     sendRequest("/reservations", "POST", body)
@@ -164,6 +398,7 @@ function createReservation() {
             if(response.status === 201 && response.headers.get("Location").includes("reservations/")) {
                 const resaId = response.headers.get("Location").split("reservations/")[1];
                 displayRequestResult("Réservation créée", "alert-success");
+                token = response.headers.get("Authorization").substring(7);
                 location.hash = "#reservation/" + resaId;
             } else {
                 throw new Error("Bad response code (" + response.status + ") or missing header.");
@@ -190,12 +425,17 @@ function connect() {
                 token = response.headers.get("Authorization").substring(7);
                 console.log("In login: Authorization = " + token);
                 location.hash = "#index";
-                displayConnected(true);
                 sendRequest("/users/" + body.login, "GET")
-                    .then((response) => (response.json()).then((user) => {
-                        localUser = user;
-                        console.log("Login\nlocalUser :" + JSON.stringify(localUser));
-                    }));
+                    .then((response) => {
+                        response.json().then(async (user) => {
+                            localUser = user;
+                            localUser.ownedReservations = await getOwnedReservations(localUser);
+                            localUser.registeredReservations = await getRegisteredReservations(localUser);
+                            templateHeader(user);
+                            displayConnected(true);
+                            console.log("Login\nlocalUser :" + JSON.stringify(localUser));
+                        });
+                    });
             } else {
                 throw new Error("Bad response code (" + response.status + ").");
             }
@@ -262,5 +502,5 @@ function sendRequest(path, method, body = null, auth = true) {
 /**
  * Mise à jour de la page d'accueil
  */
-setInterval(loadUserCount, 5000);
+setInterval(loadUserCount, 1000);
 //#endregion Requêtes asynchrones

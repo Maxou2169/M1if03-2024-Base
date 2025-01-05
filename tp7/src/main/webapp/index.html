@@ -12,15 +12,20 @@
     <script type="application/javascript" src="js/client.js"></script>
     <script type="application/javascript" src="js/spa.js"></script>
     <script type="module" src="https://unpkg.com/mustache@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/handlebars@latest/dist/handlebars.js"></script>
 </head>
 <body>
 <header>
     <h1 class="header-titre">MIF-RESAS</h1>
-    <div class="wrapper">
-        <p class="header-user requiresConnection">Bonjour <strong>Toto</strong></p>
-        <p class="header-deco requiresConnection"><a href='#deco'>Déconnexion</a></p>
-    </div>
+    <script id="headerTemplate" type="x-tmpl-mustache">
+        <div class="wrapper">
+            <p class="header-user requiresConnection">Bonjour <strong>{{ name }}</strong></p>
+            <p class="header-deco requiresConnection"><a href='#deco'>Déconnexion</a></p>
+        </div>
+    </script>
+    <div id="header-wrapper"></div>
     <!--
+        DONE?
         TODO faire en sorte de n'afficher la dernière div que si l'utilisateur est connecté.
     -->
 </header>
@@ -44,8 +49,8 @@
             <h2>On se fait un tennis ?</h2>
 
             <p class="requiresDisconnection">Actuellement : <strong id="nbUsers">...</strong> utilisateurs inscrits.</p>
-            <p class="requiresConnection"><strong>Bienvenue ... !</strong></p>
-            <p class="requiresConnection">Actuellement, vous organisez ... réservations et êtes inscrit.e à ... réservations.</p>
+            <p class="requiresConnection"><strong>Bienvenue <span id="userName">...</span> !</strong></p>
+            <p class="requiresConnection">Actuellement, vous organisez <span id="ownedReservations">...</span> réservations et êtes inscrit.e à <span id="registeredReservations">...</span> réservations.</p>
             <!--
                 TODO A vous de modifier ces paragraphes pour qu'ils affichent les bonnes données et qu'ils se remettent à jour à chaque affichage.
             -->
@@ -123,10 +128,31 @@
             </table>
         </div>
         </section>
-        <script id="userTemplate" type="x-tmpl-mustache">
-            <h2>Utilisateur {{ login }}</h2>
 
-            <div class ="row">
+        <script id="reservationRowPartialOwned" type="x-tmpl-mustache">
+            <tr class="owned">
+                <td><a href="#reservation/{{resaId}}">{{courtId}}</a></td>
+                <td>{{startDate}}</td>
+                <td>{{startTime}}</td>
+                <td><a href="#user/{{ownerId}}">{{ownerId}}</a></td>
+                {{#complete}}
+                    <td>✅</td>
+                {{/complete}}
+            </tr>
+        </script>
+        <script id="reservationRowPartialRegistered" type="x-tmpl-mustache">
+            <tr class="registered">
+                <td><a href="#reservation/{{resaId}}">{{courtId}}</a></td>
+                <td>{{startDate}}</td>
+                <td>{{startTime}}</td>
+                <td><a href="#user/{{ownerId}}">{{ownerId}}</a></td>
+                {{#complete}}
+                    <td>✅</td>
+                {{/complete}}
+            </tr>
+        </script>
+        <script id="userDetailsPartial" type="x-tmpl-mustache">
+            <div class="row">
                 <div class="col-sm-8">
                     Nom :
                     <span id="nom_update_input" contenteditable="true">{{name}}</span>
@@ -135,31 +161,47 @@
                     <button type="button" class="btn btn-secondary" id="user_update_button">Modifier</button>
                 </div>
             </div>
+        </script>
+        
+        
+        <script id="userTemplate" type="x-tmpl-mustache">
+            <h2>Utilisateur {{ login }}</h2>
+        
+            {{> userDetailsPartial}}
+        
             <br>
             <div>
                 <strong>Organisateur des réservations :</strong>
-            <table>
-                <tr>
-                    <th>Court</th>
-                    <th>Date</th>
-                    <th>Heure</th>
-                    <th>Organisateur</th>
-                </tr>
-            </table>
+                <table>
+                    <tr>
+                        <th>Court</th>
+                        <th>Date</th>
+                        <th>Heure</th>
+                        <th>Organisateur</th>
+                        <th>Complète?</th>
+                    </tr>
+                    {{#ownedReservations}}
+                        {{> reservationRowPartialOwned}}
+                    {{/ownedReservations}}
+                </table>
             </div>
             <br>
             <div>
                 <strong>Inscrit aux réservations :</strong>
-            <table>
-                <tr>
-                    <th>Court</th>
-                    <th>Date</th>
-                    <th>Heure</th>
-                    <th>Organisateur</th>
-                </tr>
-            </table>
+                <table>
+                    <tr>
+                        <th>Court</th>
+                        <th>Date</th>
+                        <th>Heure</th>
+                        <th>Organisateur</th>
+                        <th>Complète?</th>
+                    </tr>
+                    {{#registeredReservations}}
+                        {{> reservationRowPartialRegistered}}
+                    {{/registeredReservations}}
+                </table>
             </div>
-        </script>
+        </script>        
         <!--
             TODO afficher les résumés des réservations de chacune des 2 listes, avec la classe CSS et les liens.
         -->
@@ -209,14 +251,15 @@
                     <th>Heure</th>
                     <th>Organisateur</th>
                 </tr>
-            {{#resumes}}
-                <tr>
-                    <td><a href="#{{resaId}}">{{courtId}}</a></td>
-                    <td>{{startDate}}</td>
-                    <td>{{startTime}}</td>
-                    <td><a href="#user/{{ownerId}}">{{ownerId}}</a></td>
-                </tr>
+                {{#resumes}}
+            <tr class="{{#isOwned}}owned{{/isOwned}}{{^isOwned}}{{#isRegistered}}registered{{/isRegistered}}{{/isOwned}}">
+                <td><a href="#{{resaId}}">{{courtId}}</a></td>
+                <td>{{startDate}}</td>
+                <td>{{startTime}}</td>
+                <td><a href="#user/{{ownerId}}">{{ownerId}}</a></td>
+            </tr>
             {{/resumes}}
+                      
             </table>
         </script>
         <!--
@@ -259,57 +302,115 @@
         </section>
 
         <section id='reservation' class='inactive'>
-            <!-- EXEMPLE (pour une réservation dont l'utilisateur est propriétaire) -->
+        </section>
+
+        <script id="playerDropdownPartial" type="x-tmpl-mustache">
+            <td class="align-top"><em>Joueurs</em></td>
+            <td>
+                <ul>
+                    {{#players}}
+                        <li>
+                            <a href="#user/{{link}}">{{link}}</a>&nbsp;&nbsp;
+                        </li>
+                    {{/players}}
+                </ul>
+            </td>
+        </script>
+
+        
+        <script id="reservationTemplateOwner" type="x-tmpl-mustache">
+            <!-- (pour une réservation dont l'utilisateur est propriétaire) -->
             <h2>Détails de la réservation</h2>
+            <button class="btn btn-secondary" onclick="handleSubscribeUnsub()">{{subscribeUnsubscribe}}</button>
             <table>
                 <tr>
                     <td class="align-top"><em>Court</em></td>
-                    <td><span id="court_update_input" contenteditable="true">Court central</span></td>
+                    <td><span id="court_update_input" contenteditable="true">{{courtId}}</span></td>
                 </tr>
                 <tr>
                     <td class="align-top"><em>Date</em></td>
-                    <td><label><input type="date" id="reservationStartDateInput" value="24/12/2024"></label></td>
+                    <td><label><input type="date" id="reservationStartDateInput" value="{{startDate}}"></label></td>
                 </tr>
                 <tr>
                     <td class="align-top"><em>Heure début</em></td>
-                    <td><label><input type="time" id="reservationStartTimeInput" value="14:00"></label></td>
+                    <td><label><input type="time" id="reservationStartTimeInput" value="{{startTime}}"></label></td>
                 </tr>
                 <tr>
                     <td class="align-top"><em>Heure fin</em></td>
-                    <td><label><input type="time" id="reservationEndTimeInput" value="16:00"></label></td>
+                    <td><label><input type="time" id="reservationEndTimeInput" value="{{endTime}}"></label></td>
                 </tr>
                 <tr>
                     <td class="align-top"><em>Organisateur</em></td>
-                    <td><a href="#user/toto">Toto</a><br>&nbsp;</td>
+                    <td><a href="#user/{{ownerId}}">{{ownerId}}</a><br>&nbsp;</td>
                 </tr>
                 <tr>
-                    <td class="align-top"><em>Joueurs</em></td>
-                    <td>
-                        <ul>
-                            <li><a href="#user/toto">Toto</a>&nbsp;&nbsp;<button type="button" class="btn btn-secondary" id="toggleRegistrationButton">Me désinscrire</button></li>
-                            <li><a href="#user/titi">Titi</a></li>
-                        </ul>
-                    </td>
-                </tr>
+                    {{> playerDropdownPartial }}
+                </tr>                              
                 <tr>
                     <td class="align-top"><em>Commentaires</em></td>
                     <td>
                         <ul>
-                            <li><a href="#user/titi">Titi</a> : J'espère qu'il va faire beau.</li>
-                            <li><a href="#user/toto">Toto</a> : Bof, tant que c'est moi qui gagne...</li>
+                            {{#comments}}
+                                <li><a href="#user/{{authorId}}">{{authorId}}</a> : {{content}}</li>
+                            {{/comments}}
                         </ul>
-                        <textarea name='commentData'></textarea>
-                    <td class="align-bottom"><button type="button" class="btn btn-secondary" id="addCommentButton">Commenter</button></td>
+                        <textarea name='commentData' id="commentTextArea"></textarea>
+                    <td class="align-bottom">
+                        <button type="button" class="btn btn-secondary" id="addCommentButton" onclick="handleCommentPost()">Commenter</button>
+                    </td>
                 </tr>
             </table>
             <br>
             <div>
-                <button type="button" class="btn btn-primary" id="reservationUpdateButton">Mettre à jour cette reservation</button>
+                <button type="button" class="btn btn-primary" id="reservationUpdateButton" onclick="handleUpdateReservation()">Mettre à jour cette reservation</button>
                 &nbsp;&nbsp;
-                <button type="button" class="btn btn-danger" id="reservationDeleteButton">Supprimer cette reservation</button>
+                <button type="button" class="btn btn-danger" id="reservationDeleteButton" onclick="handleDeleteReservation()">Supprimer cette reservation</button>
             </div>
-        </section>
-        <script id="reservationTemplate" type="x-tmpl-mustache"></script>
+        </script>
+        <!-- Version sans ownership sur la réservation -->
+        <script id="reservationTemplate" type="x-tmpl-mustache">
+            <h2>Détails de la réservation</h2>
+            <button class="btn btn-secondary" onclick="handleSubscribeUnsub()">{{subscribeUnsubscribe}}</button>
+            <table>
+                <tr>
+                    <td class="align-top"><em>Court</em></td>
+                    <td><span id="court_update_input">{{courtId}}</span></td>
+                </tr>
+                <tr>
+                    <td class="align-top"><em>Date</em></td>
+                    <td><label><input type="date" id="reservationStartDateInput" value="{{startDate}}" readonly="true"></label></td>
+                </tr>
+                <tr>
+                    <td class="align-top"><em>Heure début</em></td>
+                    <td><label><input type="time" id="reservationStartTimeInput" value="{{startTime}}" readonly="true"></label></td>
+                </tr>
+                <tr>
+                    <td class="align-top"><em>Heure fin</em></td>
+                    <td><label><input type="time" id="reservationEndTimeInput" value="{{endTime}}" readonly="true"></label></td>
+                </tr>
+                <tr>
+                    <td class="align-top"><em>Organisateur</em></td>
+                    <td><a href="#user/{{ownerId}}">{{ownerId}}</a><br>&nbsp;</td>
+                </tr>
+                <tr>
+                    {{> playerDropdownPartial }}
+                </tr>                
+                <tr>
+                    <td class="align-top"><em>Commentaires</em></td>
+                    <td>
+                        <ul>
+                            {{#comments}}
+                                <li><a href="#user/{{authorId}}">{{authorId}}</a> : {{content}}</li>
+                            {{/comments}}
+                        </ul>
+                        <textarea name='commentData' id="commentTextArea"></textarea>
+                    <td class="align-bottom">
+                        <button type="button" class="btn btn-secondary" id="addCommentButton" onclick="handleCommentPost()">Commenter</button>
+                    </td>
+                </tr>
+            </table>
+            <br>
+        </script>
         <!--
             TODO tout le template sans la possibilité de mise à jour
             TODO rajouter (après le templating) la possibilité à l'utilisateur de modifier la réservation s'il en est propriétaire

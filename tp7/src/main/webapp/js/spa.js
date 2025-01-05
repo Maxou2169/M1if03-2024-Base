@@ -18,6 +18,7 @@ window.addEventListener('hashchange', () => {
     switch (newView) {
         case "#user":
             loadUser(location.hash.split("/")[1]);
+            console.log("loadUser");
             break;
         case "#reservation":
             loadReservation(location.hash.split("/")[1]);
@@ -116,7 +117,7 @@ function getFormattedDate(timeStamp) {
 
 /**
  * Renvoie le format d'affichage attendu pour l'heure
- * @param timeStamp Le timestamp dont on veut l'heure
+ * @param timeStamp {Date} Le timestamp dont on veut l'heure
  * @returns {string} L'heure "simplement" formatée (heure et minutes)
  */
 function getFormattedTime(timeStamp) {
@@ -125,20 +126,36 @@ function getFormattedTime(timeStamp) {
 //#endregion Affichage
 
 //#region Templating
+function templateHeader(user) {
+    return template(user, 'headerTemplate', 'header-wrapper')
+}
+
 /**
  * Exemple d'utilisation de la fonction de templating pour un utilisateur.
  * @param user Les données reçues du serveur représentant l'utilisateur à templater
  */
 function templateUser(user) {
-    return template(user, 'userTemplate', 'user');
+    const partials = {
+        reservationRowPartialOwned: document.getElementById('reservationRowPartialOwned').innerHTML,
+        reservationRowPartialRegistered: document.getElementById('reservationRowPartialRegistered').innerHTML,
+        userDetailsPartial: document.getElementById('userDetailsPartial').innerHTML
+    };
+    return template(user, 'userTemplate', 'user', partials);
 }
+
 
 /**
  * Exemple d'utilisation de la fonction de templating pour un utilisateur.
  * @param reservation Les données reçues du serveur représentant l'utilisateur à templater
  */
 function templateReservation(reservation) {
-    return template(reservation, 'reservationTemplate', 'reservation');
+    const partials = {
+        playerDropdownPartial: document.getElementById('playerDropdownPartial').innerHTML,
+    };
+    if (reservation.ownerId == localUser.login)
+        return template(reservation, 'reservationTemplateOwner', 'reservation', partials);
+    else
+        return template(reservation, 'reservationTemplate', 'reservation', partials);
 }
 
 /**
@@ -146,6 +163,7 @@ function templateReservation(reservation) {
  * @param reservations Les données reçues du serveur représentant l'utilisateur à templater
  */
 function templateReservations(reservations) {
+    console.log(reservations);
     return template(reservations, 'reservationListTemplate', 'reservationList');
 }
 
@@ -155,8 +173,8 @@ function templateReservations(reservations) {
  * @param templateId l'ID de l'élément contenant le template
  * @param targetId l'ID de la vue (élément où placer le résultat)
  */
-function template(data, templateId, targetId) {
+function template(data, templateId, targetId, partials = {}) {
     const template = document.getElementById(templateId).innerHTML;
-//    document.getElementById(targetId).innerHTML = Mustache.render(template, data);
+    document.getElementById(targetId).innerHTML = Mustache.render(template, data, partials);
 }
 //#endregion Templating
